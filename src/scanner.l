@@ -15,9 +15,10 @@ int check_type(void);
 D			[0-9]
 L			[a-zA-Z_]
 H			[a-fA-F0-9]
-E			[Ee][+-]?{D}+
+E			([Ee][+-]?{D}+)
+P			([Pp][+-]?{D}+)
 FS			(f|F|l|L)
-IS			(u|U|l|L)*
+IS			((u|U)|(u|U)?(l|L|ll|LL)|(l|L|ll|LL)(u|U))
 
 %%
 
@@ -35,6 +36,10 @@ IS			(u|U|l|L)*
 "float"			{ count(); return FLOAT; }
 "double"		{ count(); return DOUBLE; }
 
+"_Bool"			{ count(); return BOOL; }
+"_Complex"		{ count(); return COMPLEX; }
+"_Imaginary"		{ count(); return IMAGINARY; }
+
 "signed"		{ count(); return SIGNED; }
 "unsigned"		{ count(); return UNSIGNED; }
 
@@ -43,7 +48,10 @@ IS			(u|U|l|L)*
 "enum"			{ count(); return ENUM; }
 
 "const"			{ count(); return CONST; }
+"restrict"		{ count(); return RESTRICT; }
 "volatile"		{ count(); return VOLATILE; }
+
+"inline"		{ count(); return INLINE; }
 
 "case"			{ count(); return CASE; }
 "default"		{ count(); return DEFAULT; }
@@ -130,18 +138,22 @@ IS			(u|U|l|L)*
 {L}({L}|{D})*		{ count(); return check_type(); }
 
 0[xX]{H}+{IS}?		{ count(); return CONSTANT; }
-0{D}+{IS}?		{ count(); return CONSTANT; }
-{D}+{IS}?		{ count(); return CONSTANT; }
-L?'(\\.|[^\\'])+'	{ count(); return CONSTANT; }
+0[0-7]*{IS}?		{ count(); return CONSTANT; }
+[1-9]{D}*{IS}?		{ count(); return CONSTANT; }
+L?'(\\.|[^\\'\n])+'	{ count(); return CONSTANT; }
 
 {D}+{E}{FS}?		{ count(); return CONSTANT; }
-{D}*"."{D}+({E})?{FS}?	{ count(); return CONSTANT; }
-{D}+"."{D}*({E})?{FS}?	{ count(); return CONSTANT; }
+{D}*"."{D}+{E}?{FS}?	{ count(); return CONSTANT; }
+{D}+"."{D}*{E}?{FS}?	{ count(); return CONSTANT; }
+0[xX]{H}+{P}{FS}?	{ count(); return CONSTANT; }
+0[xX]{H}*"."{H}+{P}{FS}?	{ count(); return CONSTANT; }
+0[xX]{H}+"."{H}*{P}{FS}?	{ count(); return CONSTANT; }
 
-L?\"(\\.|[^\\"])*\"	{ count(); return STRING_LITERAL; }
+L?\"(\\.|[^\\"\n])*\"	{ count(); return STRING_LITERAL; }
 
 
 "/*"			{ comment(); }
+"//"[^\n]*		{ /* consume single-line comment */ }
 
 [ \t\v\n\f]		{ count(); }
 .			{ /* ignore bad characters */ }
