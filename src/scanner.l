@@ -12,13 +12,48 @@ void comment(void);
 int check_type(void);
 %}
 
+/* octal, decimal, non-zero, and hexadecimal digits */
+O			[0-7]
 D			[0-9]
-L			[a-zA-Z_]
+N			[1-9]
 H			[a-fA-F0-9]
-E			([Ee][+-]?{D}+)
-P			([Pp][+-]?{D}+)
+
+/* alphabetic and underscore letters */
+L			[a-zA-Z_]
+
+/* unsigned, long, and long long integer sub-suffixes */
+UIS			(u|U)
+LIS			(l|ll|L|LL)
+
+/* integer and floating-point suffixes */
+IS			({UIS}|{UIS}?{LIS}|{LIS}{UIS})
 FS			(f|F|l|L)
-IS			((u|U)|(u|U)?(l|L|ll|LL)|(l|L|ll|LL)(u|U))
+
+/* exponent and binary exponent suffixes */
+ES			[eE][+-]?{D}+
+PS			[pP][+-]?{D}+
+
+/* identifier */
+ID			{L}({L}|{D})*
+
+/* octal, decimal, and hexadecimal integer constants */
+OICONST			0{O}*{IS}?
+DICONST			{N}{D}*{IS}?
+HICONST			0[xX]{H}+{IS}?
+
+/* decimal floating-point constants */
+DEFCONST		{D}+{ES}{FS}?
+DZFCONST		{D}*"."{D}+{ES}?{FS}?
+DPFCONST		{D}+"."{D}*{ES}?{FS}?
+
+/* hexadecimal floating-point constants */
+HEFCONST		0[xX]{H}+{PS}{FS}?
+HZFCONST		0[xX]{H}*"."{H}+{PS}{FS}?
+HPFCONST		0[xX]{H}+"."{H}*{PS}{FS}?
+
+/* character constant and string literal */
+CCONST			L?'(\\.|[^\\'\n])+'
+STRLIT			L?\"(\\.|[^\\"\n])*\"
 
 %%
 
@@ -135,21 +170,22 @@ IS			((u|U)|(u|U)?(l|L|ll|LL)|(l|L|ll|LL)(u|U))
 "~"			{ count(); return '~'; }
 
 
-{L}({L}|{D})*		{ count(); return check_type(); }
+{ID}			{ count(); return check_type(); }
 
-0[xX]{H}+{IS}?		{ count(); return CONSTANT; }
-0[0-7]*{IS}?		{ count(); return CONSTANT; }
-[1-9]{D}*{IS}?		{ count(); return CONSTANT; }
-L?'(\\.|[^\\'\n])+'	{ count(); return CONSTANT; }
+{OICONST}		{ count(); return CONSTANT; }
+{DICONST}		{ count(); return CONSTANT; }
+{HICONST}		{ count(); return CONSTANT; }
 
-{D}+{E}{FS}?		{ count(); return CONSTANT; }
-{D}*"."{D}+{E}?{FS}?	{ count(); return CONSTANT; }
-{D}+"."{D}*{E}?{FS}?	{ count(); return CONSTANT; }
-0[xX]{H}+{P}{FS}?	{ count(); return CONSTANT; }
-0[xX]{H}*"."{H}+{P}{FS}?	{ count(); return CONSTANT; }
-0[xX]{H}+"."{H}*{P}{FS}?	{ count(); return CONSTANT; }
+{DEFCONST}		{ count(); return CONSTANT; }
+{DZFCONST}		{ count(); return CONSTANT; }
+{DPFCONST}		{ count(); return CONSTANT; }
 
-L?\"(\\.|[^\\"\n])*\"	{ count(); return STRING_LITERAL; }
+{HEFCONST}		{ count(); return CONSTANT; }
+{HZFCONST}		{ count(); return CONSTANT; }
+{HPFCONST}		{ count(); return CONSTANT; }
+
+{CCONST}		{ count(); return CONSTANT; }
+{STRLIT}		{ count(); return STRING_LITERAL; }
 
 
 "/*"			{ comment(); }
