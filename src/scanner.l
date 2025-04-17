@@ -4,12 +4,18 @@
 
 %{
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "parser.tab.h"
 
 void count(void);
 void comment(void);
 int check_type(void);
+
+long long to_intval(const char *nptr, int base);
+long double to_floatval(const char *nptr);
+char to_charval(const char *str);
+char *to_strval(const char *str);
 %}
 
 /* octal, decimal, non-zero, and hexadecimal digits */
@@ -175,22 +181,22 @@ MLCOMMENT		"/*"
 "~"			{ count(); return '~'; }
 
 
-{ID}			{ count(); return check_type(); }
+{ID}			{ count(); yylval.strval = to_strval(yytext); return check_type(); }
 
-{OICONST}		{ count(); return INT_CONSTANT; }
-{DICONST}		{ count(); return INT_CONSTANT; }
-{HICONST}		{ count(); return INT_CONSTANT; }
+{OICONST}		{ count(); yylval.intval = to_intval(yytext, 8); return INT_CONSTANT; }
+{DICONST}		{ count(); yylval.intval = to_intval(yytext, 10); return INT_CONSTANT; }
+{HICONST}		{ count(); yylval.intval = to_intval(yytext, 16); return INT_CONSTANT; }
 
-{DEFCONST}		{ count(); return REAL_CONSTANT; }
-{DZFCONST}		{ count(); return REAL_CONSTANT; }
-{DPFCONST}		{ count(); return REAL_CONSTANT; }
+{DEFCONST}		{ count(); yylval.floatval = to_floatval(yytext); return FLOAT_CONSTANT; }
+{DZFCONST}		{ count(); yylval.floatval = to_floatval(yytext); return FLOAT_CONSTANT; }
+{DPFCONST}		{ count(); yylval.floatval = to_floatval(yytext); return FLOAT_CONSTANT; }
 
-{HEFCONST}		{ count(); return REAL_CONSTANT; }
-{HZFCONST}		{ count(); return REAL_CONSTANT; }
-{HPFCONST}		{ count(); return REAL_CONSTANT; }
+{HEFCONST}		{ count(); yylval.floatval = to_floatval(yytext); return FLOAT_CONSTANT; }
+{HZFCONST}		{ count(); yylval.floatval = to_floatval(yytext); return FLOAT_CONSTANT; }
+{HPFCONST}		{ count(); yylval.floatval = to_floatval(yytext); return FLOAT_CONSTANT; }
 
-{CCONST}		{ count(); return CHAR_CONSTANT; }
-{STRLIT}		{ count(); return STRING_LITERAL; }
+{CCONST}		{ count(); yylval.charval = to_charval(yytext); return CHAR_CONSTANT; }
+{STRLIT}		{ count(); yylval.strval = to_strval(yytext); return STRING_LITERAL; }
 
 
 {MLCOMMENT}		{ comment(); }
@@ -241,4 +247,59 @@ int check_type(void)
 	*/
 
 	return IDENTIFIER;
+}
+
+long long to_intval(const char *nptr, int base)
+{
+	long long result;
+	char *endptr;
+
+	/* TODO Handle integer suffixes + possible types */
+
+	result = strtol(nptr, &endptr, base);
+
+	/* TODO error handling */
+
+	return result;
+}
+
+long double to_floatval(const char *nptr)
+{
+	long double result;
+	char *endptr;
+
+	/* TODO Handle float suffixes + possible types */
+
+	result = strtod(nptr, &endptr);
+
+	/* TODO error handling */
+
+	return result;
+}
+
+char to_charval(const char *str)
+{
+	char result;
+
+	/* value is the character between the apostrophes, e.g. 'v'. */
+	result = str[1];
+
+	/* TODO error handling */
+
+	return result;
+}
+
+char *to_strval(const char *str)
+{
+	char *result;
+	size_t length;
+
+	/* TODO length could probably be a parameter */
+	length = strlen(str);
+	result = calloc(length + 1, sizeof(char));
+
+	result = strncpy(result, str, length);
+	result[length] = '\0';
+
+	return result;
 }

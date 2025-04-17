@@ -14,11 +14,19 @@ extern int yylex();
 void yyerror(const char *);
 %}
 
-%token IDENTIFIER
-%token INT_CONSTANT
-%token REAL_CONSTANT
-%token CHAR_CONSTANT
-%token STRING_LITERAL
+%union value {
+	long long			intval;
+	long double			floatval;
+	char				charval;
+	char				*strval;
+};
+
+/* primary expression tokens */
+%token <strval>		IDENTIFIER
+%token <intval>		INT_CONSTANT
+%token <floatval>	FLOAT_CONSTANT
+%token <charval>	CHAR_CONSTANT
+%token <strval>		STRING_LITERAL
 
 /* specifier and qualifier tokens */
 %token TYPEDEF EXTERN STATIC AUTO REGISTER	/* storage class specifiers */
