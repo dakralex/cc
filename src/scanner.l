@@ -55,6 +55,11 @@ HPFCONST		0[xX]{H}+"."{H}*{PS}{FS}?
 CCONST			L?'(\\.|[^\\'\n])+'
 STRLIT			L?\"(\\.|[^\\"\n])*\"
 
+/* single-line and multi-line comments */
+SLCOMMENT		"//"[^\n]*
+/* TODO change to comment() function */
+MLCOMMENT		"/*"
+
 %%
 
 "typedef"		{ count(); return TYPEDEF; }
@@ -188,8 +193,8 @@ STRLIT			L?\"(\\.|[^\\"\n])*\"
 {STRLIT}		{ count(); return STRING_LITERAL; }
 
 
-"/*"			{ comment(); }
-"//"[^\n]*		{ /* consume single-line comment */ }
+{MLCOMMENT}		{ comment(); }
+{SLCOMMENT}		{ /* consume single-line comment */ }
 
 [ \t\v\n\f]		{ count(); }
 .			{ /* ignore bad characters */ }
