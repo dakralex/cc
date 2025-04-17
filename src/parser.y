@@ -236,7 +236,6 @@ type_specifier
 	| UNSIGNED
 	| BOOL
 	| COMPLEX
-	| IMAGINARY
 	| struct_or_union_specifier
 	| enum_specifier
 	| TYPE_NAME
