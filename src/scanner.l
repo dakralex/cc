@@ -177,19 +177,19 @@ MLCOMMENT		"/*"
 
 {ID}			{ count(); return check_type(); }
 
-{OICONST}		{ count(); return CONSTANT; }
-{DICONST}		{ count(); return CONSTANT; }
-{HICONST}		{ count(); return CONSTANT; }
+{OICONST}		{ count(); return INT_CONSTANT; }
+{DICONST}		{ count(); return INT_CONSTANT; }
+{HICONST}		{ count(); return INT_CONSTANT; }
 
-{DEFCONST}		{ count(); return CONSTANT; }
-{DZFCONST}		{ count(); return CONSTANT; }
-{DPFCONST}		{ count(); return CONSTANT; }
+{DEFCONST}		{ count(); return REAL_CONSTANT; }
+{DZFCONST}		{ count(); return REAL_CONSTANT; }
+{DPFCONST}		{ count(); return REAL_CONSTANT; }
 
-{HEFCONST}		{ count(); return CONSTANT; }
-{HZFCONST}		{ count(); return CONSTANT; }
-{HPFCONST}		{ count(); return CONSTANT; }
+{HEFCONST}		{ count(); return REAL_CONSTANT; }
+{HZFCONST}		{ count(); return REAL_CONSTANT; }
+{HPFCONST}		{ count(); return REAL_CONSTANT; }
 
-{CCONST}		{ count(); return CONSTANT; }
+{CCONST}		{ count(); return CHAR_CONSTANT; }
 {STRLIT}		{ count(); return STRING_LITERAL; }
 
 

@@ -14,7 +14,11 @@ extern int yylex();
 void yyerror(const char *);
 %}
 
-%token IDENTIFIER CONSTANT STRING_LITERAL
+%token IDENTIFIER
+%token INT_CONSTANT
+%token REAL_CONSTANT
+%token CHAR_CONSTANT
+%token STRING_LITERAL
 
 /* specifier and qualifier tokens */
 %token TYPEDEF EXTERN STATIC AUTO REGISTER	/* storage class specifiers */
@@ -53,7 +57,9 @@ void yyerror(const char *);
 
 primary_expression
 	: IDENTIFIER
-	| CONSTANT
+	| INT_CONSTANT
+	| REAL_CONSTANT
+	| CHAR_CONSTANT
 	| STRING_LITERAL
 	| '(' expression ')'
 	;
