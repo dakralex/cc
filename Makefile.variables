@@ -1,0 +1,18 @@
+EXECUTABLE = cc
+DBG_EXECUTABLE = $(EXECUTABLE)-dbg
+
+SRC_DIR = src
+
+CC = gcc
+CFLAGS = -std=gnu11 -Wall -Wextra -Wno-switch
+CDBGFLAGS = -Og -g -fsanitize=address -fsanitize=undefined -fno-sanitize-recover=all
+
+LDFLAGS =
+
+FLEX = flex
+FLEX_FLAGS =
+FLEX_DBG_FLAGS = -d
+
+BISON = bison
+BISON_FLAGS = -d -v
+BISON_DBG_FLAGS = --report=all --verbose -t -Wcounterexamples
