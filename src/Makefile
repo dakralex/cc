@@ -22,8 +22,13 @@ scanner.c: scanner.l parser.tab.c
 parser.tab.c: parser.y
 	$(BISON) $(BISON_FLAGS) parser.y
 
+.PHONY: test
+test:
+	$(MAKE) -C tests test
+
 .PHONY: clean
 clean:
+	$(MAKE) -C tests clean
 	rm -f *.o
 	rm -f $(EXECUTABLE) $(DBG_EXECUTABLE)
 	rm -f parser.output parser.tab.c parser.tab.h scanner.c
