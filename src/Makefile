@@ -1,6 +1,6 @@
 include ../Makefile.variables
 
-SRC = scanner.c parser.tab.c
+SRC = symtab.c scanner.c parser.tab.c
 
 .PHONY: all
 all: $(EXECUTABLE)
