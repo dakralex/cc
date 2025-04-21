@@ -1,0 +1,96 @@
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "ast.h"
+
+struct ast_expression *__create_expr(enum ast_expression_type kind)
+{
+	struct ast_expression *result;
+
+	result = (struct ast_expression *) calloc(1, sizeof(struct ast_expression));
+
+	result->kind = kind;
+
+	return result;
+}
+
+struct ast_identifier *__create_identifier(struct symtab *table,
+					   char *identifier)
+{
+	struct ast_identifier *result;
+
+	result = (struct ast_identifier *) calloc(1, sizeof(struct ast_identifier));
+
+	result->name = identifier;
+	result->symbol = symtab_get(table, identifier);
+
+	return result;
+}
+
+struct ast_expression *create_identifier_expr(struct symtab *table,
+					      char *identifier)
+{
+	struct ast_expression *result;
+
+	assert(table != NULL);
+	assert(identifier != NULL);
+
+	result = __create_expr(AST_EXPR_IDENTIFIER);
+
+	result->id = __create_identifier(table, identifier);
+
+	return result;
+}
+
+struct ast_expression *create_int_expr(long long value)
+{
+	struct ast_expression *result;
+
+	result = __create_expr(AST_EXPR_INT_CONST);
+	result->int_cst = (struct ast_integer_constant *) calloc(1, sizeof(struct ast_integer_constant));
+
+	result->int_cst->value = value;
+
+	return result;
+}
+
+struct ast_expression *create_float_expr(long double value)
+{
+	struct ast_expression *result;
+
+	result = __create_expr(AST_EXPR_FLOAT_CONST);
+	result->float_cst = (struct ast_float_constant *) calloc(1, sizeof(struct ast_float_constant));
+
+	result->float_cst->value = value;
+
+	return result;
+}
+
+struct ast_expression *create_char_expr(char value)
+{
+	struct ast_expression *result;
+
+	result = __create_expr(AST_EXPR_CHAR_CONST);
+	result->char_cst = (struct ast_char_constant *) calloc(1, sizeof(struct ast_char_constant));
+
+	result->char_cst->value = value;
+
+	return result;
+}
+
+struct ast_expression *create_str_expr(char *value)
+{
+	struct ast_expression *result;
+
+	assert(value != NULL);
+
+	result = __create_expr(AST_EXPR_STR_LITERAL);
+	result->str_lit = (struct ast_string_literal *) calloc(1, sizeof(struct ast_string_literal));
+
+	/* TODO length could probably be a parameter */
+	result->str_lit->length = strlen(value);
+	result->str_lit->value = value;
+
+	return result;
+}

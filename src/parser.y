@@ -10,6 +10,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ast.h"
+
+struct symtab global_table;
+struct symtab *curr_table = &global_table;
+
 extern int yylex();
 void yyerror(const char *);
 %}
@@ -19,6 +24,7 @@ void yyerror(const char *);
 	long double			floatval;
 	char				charval;
 	char				*strval;
+	struct ast_expression		*expr;
 };
 
 /* primary expression tokens */
@@ -61,15 +67,18 @@ void yyerror(const char *);
 %token AND_ASSIGN XOR_ASSIGN OR_ASSIGN		/* bitwise */
 
 %start translation_unit
+
+%nterm <expr>		primary_expression
+
 %%
 
 primary_expression
-	: IDENTIFIER
-	| INT_CONSTANT
-	| REAL_CONSTANT
-	| CHAR_CONSTANT
-	| STRING_LITERAL
-	| '(' expression ')'
+	: IDENTIFIER { $$ = create_identifier_expr(curr_table, $1); }
+	| INT_CONSTANT { $$ = create_int_expr($1); }
+	| CHAR_CONSTANT { $$ = create_char_expr($1); }
+	| FLOAT_CONSTANT { $$ = create_float_expr($1); }
+	| STRING_LITERAL { $$ = create_str_expr($1); }
+	| '(' expression ')' { $$ = $2; }
 	;
 
 postfix_expression
