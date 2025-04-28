@@ -25,6 +25,7 @@ void yyerror(const char *);
 	char				charval;
 	char				*strval;
 	struct ast_expression		*expr;
+	enum ast_unary_op_type		unary_op;
 };
 
 /* primary expression tokens */
@@ -69,6 +70,10 @@ void yyerror(const char *);
 %start translation_unit
 
 %nterm <expr>		primary_expression
+%nterm <expr>		postfix_expression
+%nterm <expr>		unary_expression
+%nterm <unary_op>	unary_operator
+%nterm <expr>		cast_expression
 
 %%
 
@@ -78,20 +83,29 @@ primary_expression
 	| CHAR_CONSTANT { $$ = create_char_expr($1); }
 	| FLOAT_CONSTANT { $$ = create_float_expr($1); }
 	| STRING_LITERAL { $$ = create_str_expr($1); }
-	| '(' expression ')' { $$ = $2; }
+	| '(' expression ')' { $$ = create_unary_expr(AST_UNARY_PARENTHESIS, $2); }
 	;
 
 postfix_expression
-	: primary_expression
+	: primary_expression { $$ = $1; }
 	| postfix_expression '[' expression ']'
+	{ /* TODO array subscript operation */ }
 	| postfix_expression '(' ')'
+	{ /* TODO call expression with no parameters */ }
 	| postfix_expression '(' argument_expression_list ')'
+	{ /* TODO call expression with parameters */ }
 	| postfix_expression '.' IDENTIFIER
+	{ /* TODO member access operation */ }
 	| postfix_expression PTR_OP IDENTIFIER
+	{ /* TODO member access through pointer operation */ }
 	| postfix_expression INC_OP
+	{ $$ = create_unary_expr(AST_UNARY_POST_INCREMENT, $1); }
 	| postfix_expression DEC_OP
+	{ $$ = create_unary_expr(AST_UNARY_POST_DECREMENT, $1); }
 	| '(' type_name ')' '{' initializer_list '}'
+	{ /* TODO array/struct initializer expression */ }
 	| '(' type_name ')' '{' initializer_list ',' '}'
+	{ /* TODO array/struct initializer expression */ }
 	;
 
 argument_expression_list
@@ -100,26 +114,32 @@ argument_expression_list
 	;
 
 unary_expression
-	: postfix_expression
+	: postfix_expression { $$ = $1; }
 	| INC_OP unary_expression
+	{ $$ = create_unary_expr(AST_UNARY_PRE_INCREMENT, $2); }
 	| DEC_OP unary_expression
+	{ $$ = create_unary_expr(AST_UNARY_PRE_DECREMENT, $2); }
 	| unary_operator cast_expression
+	{ $$ = create_unary_expr($1, $2); }
 	| SIZEOF unary_expression
+	{ $$ = create_unary_expr(AST_UNARY_SIZEOF_EXPR, $2); }
 	| SIZEOF '(' type_name ')'
+	{ /* TODO sizeof type expression */ }
 	;
 
 unary_operator
-	: '&'
-	| '*'
-	| '+'
-	| '-'
-	| '~'
-	| '!'
+	: '&' { $$ = AST_UNARY_ADDRESS; }
+	| '*' { $$ = AST_UNARY_INDIRECTION; }
+	| '+' { $$ = AST_UNARY_NUM_PLUS; }
+	| '-' { $$ = AST_UNARY_NUM_NEGATION; }
+	| '~' { $$ = AST_UNARY_BIT_NEGATION; }
+	| '!' { $$ = AST_UNARY_LOGICAL_NEGATION; }
 	;
 
 cast_expression
-	: unary_expression
+	: unary_expression { $$ = $1; }
 	| '(' type_name ')' cast_expression
+	{ /* TODO cast expression */ }
 	;
 
 multiplicative_expression

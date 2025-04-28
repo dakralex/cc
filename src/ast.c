@@ -94,3 +94,19 @@ struct ast_expression *create_str_expr(char *value)
 
 	return result;
 }
+
+struct ast_expression *create_unary_expr(enum ast_unary_op_type kind,
+					 struct ast_expression *expr)
+{
+	struct ast_expression *result;
+
+	assert(expr != NULL);
+
+	result = __create_expr(AST_EXPR_UNARY_OP);
+	result->unary_op = (struct ast_unary_operation *) calloc(1, sizeof(struct ast_unary_operation));
+
+	result->unary_op->kind = kind;
+	result->unary_op->expr = expr;
+
+	return result;
+}
