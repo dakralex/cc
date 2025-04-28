@@ -100,6 +100,31 @@ struct ast_conditional_expression {
 	struct ast_expression		*fexpr;
 };
 
+enum ast_assignment_type {
+	/* Simple assignment operator */
+	AST_ASSIGN,
+
+	/* Arithmetic assignment operators */
+	AST_ASSIGN_ADD,
+	AST_ASSIGN_SUB,
+	AST_ASSIGN_MUL,
+	AST_ASSIGN_DIV,
+	AST_ASSIGN_MOD,
+
+	/* Bitwise assignment operators */
+	AST_ASSIGN_BIT_AND,
+	AST_ASSIGN_BIT_OR,
+	AST_ASSIGN_BIT_XOR,
+	AST_ASSIGN_BIT_SHL,
+	AST_ASSIGN_BIT_SHR,
+};
+
+struct ast_assignment {
+	enum ast_assignment_type	kind;
+	struct ast_expression		*lhs;
+	struct ast_expression		*rhs;
+};
+
 enum ast_expression_type {
 	/* Identifier expression */
 	AST_EXPR_IDENTIFIER,
@@ -116,6 +141,7 @@ enum ast_expression_type {
 
 	/* Other expressions */
 	AST_EXPR_CONDITIONAL,
+	AST_EXPR_ASSIGNMENT,
 };
 
 struct ast_expression {
@@ -129,6 +155,7 @@ struct ast_expression {
 		struct ast_unary_operation		*unary_op;
 		struct ast_binary_operation		*binary_op;
 		struct ast_conditional_expression	*cond;
+		struct ast_assignment			*asgmt;
 	};
 };
 
@@ -149,5 +176,8 @@ struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
 struct ast_expression *create_cond_expr(struct ast_expression *cond,
 					struct ast_expression *texpr,
 					struct ast_expression *fexpr);
+struct ast_expression *create_assign_expr(enum ast_assignment_type kind,
+					  struct ast_expression *lhs,
+					  struct ast_expression *rhs);
 
 #endif /* _AST_H */

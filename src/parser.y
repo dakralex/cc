@@ -26,6 +26,7 @@ void yyerror(const char *);
 	char				*strval;
 	struct ast_expression		*expr;
 	enum ast_unary_op_type		unary_op;
+	enum ast_assignment_type	asgmt_op;
 };
 
 /* primary expression tokens */
@@ -85,6 +86,8 @@ void yyerror(const char *);
 %nterm <expr>		logical_and_expression
 %nterm <expr>		logical_or_expression
 %nterm <expr>		conditional_expression
+%nterm <expr>		assignment_expression
+%nterm <asgmt_op>	assignment_operator
 
 %%
 
@@ -236,22 +239,23 @@ conditional_expression
 	;
 
 assignment_expression
-	: conditional_expression
+	: conditional_expression { $$ = $1; }
 	| unary_expression assignment_operator assignment_expression
+	{ $$ = create_assign_expr($2, $1, $3); }
 	;
 
 assignment_operator
-	: '='
-	| MUL_ASSIGN
-	| DIV_ASSIGN
-	| MOD_ASSIGN
-	| ADD_ASSIGN
-	| SUB_ASSIGN
-	| LEFT_ASSIGN
-	| RIGHT_ASSIGN
-	| AND_ASSIGN
-	| XOR_ASSIGN
-	| OR_ASSIGN
+	: '=' { $$ = AST_ASSIGN; }
+	| MUL_ASSIGN { $$ = AST_ASSIGN_MUL; }
+	| DIV_ASSIGN { $$ = AST_ASSIGN_DIV; }
+	| MOD_ASSIGN { $$ = AST_ASSIGN_MOD; }
+	| ADD_ASSIGN { $$ = AST_ASSIGN_ADD; }
+	| SUB_ASSIGN { $$ = AST_ASSIGN_SUB; }
+	| SHL_ASSIGN { $$ = AST_ASSIGN_BIT_SHL; }
+	| SHR_ASSIGN { $$ = AST_ASSIGN_BIT_SHR; }
+	| AND_ASSIGN { $$ = AST_ASSIGN_BIT_AND; }
+	| XOR_ASSIGN { $$ = AST_ASSIGN_BIT_XOR; }
+	| OR_ASSIGN { $$ = AST_ASSIGN_BIT_OR; }
 	;
 
 expression

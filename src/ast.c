@@ -149,3 +149,22 @@ struct ast_expression *create_cond_expr(struct ast_expression *cond,
 
 	return result;
 }
+
+struct ast_expression *create_assign_expr(enum ast_assignment_type kind,
+					  struct ast_expression *lhs,
+					  struct ast_expression *rhs)
+{
+	struct ast_expression *result;
+
+	assert(lhs != NULL);
+	assert(rhs != NULL);
+
+	result = __create_expr(AST_EXPR_ASSIGNMENT);
+	result->asgmt = (struct ast_assignment *) calloc(1, sizeof(struct ast_assignment));
+
+	result->asgmt->kind = kind;
+	result->asgmt->lhs = lhs;
+	result->asgmt->rhs = rhs;
+
+	return result;
+}
