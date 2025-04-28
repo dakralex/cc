@@ -84,6 +84,7 @@ void yyerror(const char *);
 %nterm <expr>		inclusive_or_expression
 %nterm <expr>		logical_and_expression
 %nterm <expr>		logical_or_expression
+%nterm <expr>		conditional_expression
 
 %%
 
@@ -229,8 +230,9 @@ logical_or_expression
 	;
 
 conditional_expression
-	: logical_or_expression
+	: logical_or_expression { $$ = $1; }
 	| logical_or_expression '?' expression ':' conditional_expression
+	{ $$ = create_cond_expr($1, $3, $5); }
 	;
 
 assignment_expression

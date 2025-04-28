@@ -94,6 +94,12 @@ struct ast_binary_operation {
 	struct ast_expression		*rexpr;
 };
 
+struct ast_conditional_expression {
+	struct ast_expression		*cond;
+	struct ast_expression		*texpr;
+	struct ast_expression		*fexpr;
+};
+
 enum ast_expression_type {
 	/* Identifier expression */
 	AST_EXPR_IDENTIFIER,
@@ -107,6 +113,9 @@ enum ast_expression_type {
 	/* General unary and binary expressions */
 	AST_EXPR_UNARY_OP,
 	AST_EXPR_BINARY_OP,
+
+	/* Other expressions */
+	AST_EXPR_CONDITIONAL,
 };
 
 struct ast_expression {
@@ -119,6 +128,7 @@ struct ast_expression {
 		struct ast_string_literal		*str_lit;
 		struct ast_unary_operation		*unary_op;
 		struct ast_binary_operation		*binary_op;
+		struct ast_conditional_expression	*cond;
 	};
 };
 
@@ -135,5 +145,9 @@ struct ast_expression *create_unary_expr(enum ast_unary_op_type kind,
 struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
 					  struct ast_expression *lexpr,
 					  struct ast_expression *rexpr);
+
+struct ast_expression *create_cond_expr(struct ast_expression *cond,
+					struct ast_expression *texpr,
+					struct ast_expression *fexpr);
 
 #endif /* _AST_H */

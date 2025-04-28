@@ -129,3 +129,23 @@ struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
 
 	return result;
 }
+
+struct ast_expression *create_cond_expr(struct ast_expression *cond,
+					struct ast_expression *texpr,
+					struct ast_expression *fexpr)
+{
+	struct ast_expression *result;
+
+	assert(cond != NULL);
+	assert(texpr != NULL);
+	assert(fexpr != NULL);
+
+	result = __create_expr(AST_EXPR_CONDITIONAL);
+	result->cond = (struct ast_conditional_expression *) calloc(1, sizeof(struct ast_conditional_expression));
+
+	result->cond->cond = cond;
+	result->cond->texpr = texpr;
+	result->cond->fexpr = fexpr;
+
+	return result;
+}
