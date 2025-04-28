@@ -74,6 +74,16 @@ void yyerror(const char *);
 %nterm <expr>		unary_expression
 %nterm <unary_op>	unary_operator
 %nterm <expr>		cast_expression
+%nterm <expr>		multiplicative_expression
+%nterm <expr>		additive_expression
+%nterm <expr>		shift_expression
+%nterm <expr>		relational_expression
+%nterm <expr>		equality_expression
+%nterm <expr>		and_expression
+%nterm <expr>		exclusive_or_expression
+%nterm <expr>		inclusive_or_expression
+%nterm <expr>		logical_and_expression
+%nterm <expr>		logical_or_expression
 
 %%
 
@@ -143,61 +153,79 @@ cast_expression
 	;
 
 multiplicative_expression
-	: cast_expression
+	: cast_expression { $$ = $1; }
 	| multiplicative_expression '*' cast_expression
+	{ $$ = create_binary_expr(AST_BINARY_MUL, $1, $3); }
 	| multiplicative_expression '/' cast_expression
+	{ $$ = create_binary_expr(AST_BINARY_DIV, $1, $3); }
 	| multiplicative_expression '%' cast_expression
+	{ $$ = create_binary_expr(AST_BINARY_MOD, $1, $3); }
 	;
 
 additive_expression
-	: multiplicative_expression
+	: multiplicative_expression { $$ = $1; }
 	| additive_expression '+' multiplicative_expression
+	{ $$ = create_binary_expr(AST_BINARY_ADD, $1, $3); }
 	| additive_expression '-' multiplicative_expression
+	{ $$ = create_binary_expr(AST_BINARY_SUB, $1, $3); }
 	;
 
 shift_expression
-	: additive_expression
-	| shift_expression LEFT_OP additive_expression
-	| shift_expression RIGHT_OP additive_expression
+	: additive_expression { $$ = $1; }
+	| shift_expression SHL_OP additive_expression
+	{ $$ = create_binary_expr(AST_BINARY_BIT_SHL, $1, $3); }
+	| shift_expression SHR_OP additive_expression
+	{ $$ = create_binary_expr(AST_BINARY_BIT_SHR, $1, $3); }
 	;
 
 relational_expression
-	: shift_expression
+	: shift_expression { $$ = $1; }
 	| relational_expression '<' shift_expression
+	{ $$ = create_binary_expr(AST_BINARY_LESS, $1, $3); }
 	| relational_expression '>' shift_expression
+	{ $$ = create_binary_expr(AST_BINARY_GREATER, $1, $3); }
 	| relational_expression LE_OP shift_expression
+	{ $$ = create_binary_expr(AST_BINARY_LESS_EQUAL, $1, $3); }
 	| relational_expression GE_OP shift_expression
+	{ $$ = create_binary_expr(AST_BINARY_GREATER_EQUAL, $1, $3); }
 	;
 
 equality_expression
-	: relational_expression
+	: relational_expression { $$ = $1; }
 	| equality_expression EQ_OP relational_expression
+	{ $$ = create_binary_expr(AST_BINARY_EQUAL, $1, $3); }
 	| equality_expression NE_OP relational_expression
+	{ $$ = create_binary_expr(AST_BINARY_NOT_EQUAL, $1, $3); }
 	;
 
 and_expression
-	: equality_expression
+	: equality_expression { $$ = $1; }
 	| and_expression '&' equality_expression
+	{ $$ = create_binary_expr(AST_BINARY_BIT_AND, $1, $3); }
 	;
 
 exclusive_or_expression
-	: and_expression
+	: and_expression { $$ = $1; }
 	| exclusive_or_expression '^' and_expression
+	{ $$ = create_binary_expr(AST_BINARY_BIT_XOR, $1, $3); }
 	;
 
 inclusive_or_expression
-	: exclusive_or_expression
+	: exclusive_or_expression { $$ = $1; }
 	| inclusive_or_expression '|' exclusive_or_expression
+	{ $$ = create_binary_expr(AST_BINARY_BIT_OR, $1, $3); }
 	;
 
 logical_and_expression
-	: inclusive_or_expression
+	: inclusive_or_expression { $$ = $1; }
 	| logical_and_expression AND_OP inclusive_or_expression
+	{ $$ = create_binary_expr(AST_BINARY_LOGICAL_AND, $1, $3); }
 	;
 
 logical_or_expression
-	: logical_and_expression
+	: logical_and_expression { $$ = $1; }
 	| logical_or_expression OR_OP logical_and_expression
+	{ $$ = create_binary_expr(AST_BINARY_LOGICAL_OR, $1, $3); }
 	;
 
 conditional_expression

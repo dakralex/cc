@@ -110,3 +110,22 @@ struct ast_expression *create_unary_expr(enum ast_unary_op_type kind,
 
 	return result;
 }
+
+struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
+					  struct ast_expression *lexpr,
+					  struct ast_expression *rexpr)
+{
+	struct ast_expression *result;
+
+	assert(lexpr != NULL);
+	assert(rexpr != NULL);
+
+	result = __create_expr(AST_EXPR_BINARY_OP);
+	result->binary_op = (struct ast_binary_operation *) calloc(1, sizeof(struct ast_binary_operation));
+
+	result->binary_op->kind = kind;
+	result->binary_op->lexpr = lexpr;
+	result->binary_op->rexpr = rexpr;
+
+	return result;
+}

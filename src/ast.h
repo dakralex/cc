@@ -60,6 +60,40 @@ struct ast_unary_operation {
 	struct ast_expression		*expr;
 };
 
+enum ast_binary_op_type {
+	/* Binary arithmetic operators */
+	AST_BINARY_MUL,
+	AST_BINARY_DIV,
+	AST_BINARY_MOD,
+	AST_BINARY_ADD,
+	AST_BINARY_SUB,
+
+	/* Binary bitwise operators */
+	AST_BINARY_BIT_SHL,
+	AST_BINARY_BIT_SHR,
+	AST_BINARY_BIT_AND,
+	AST_BINARY_BIT_XOR,
+	AST_BINARY_BIT_OR,
+
+	/* Binary relation operators */
+	AST_BINARY_LESS,
+	AST_BINARY_LESS_EQUAL,
+	AST_BINARY_GREATER,
+	AST_BINARY_GREATER_EQUAL,
+	AST_BINARY_EQUAL,
+	AST_BINARY_NOT_EQUAL,
+
+	/* Binary logical operators */
+	AST_BINARY_LOGICAL_AND,
+	AST_BINARY_LOGICAL_OR,
+};
+
+struct ast_binary_operation {
+	enum ast_binary_op_type		kind;
+	struct ast_expression		*lexpr;
+	struct ast_expression		*rexpr;
+};
+
 enum ast_expression_type {
 	/* Identifier expression */
 	AST_EXPR_IDENTIFIER,
@@ -70,8 +104,9 @@ enum ast_expression_type {
 	AST_EXPR_CHAR_CONST,
 	AST_EXPR_STR_LITERAL,
 
-	/* General unary expressions */
+	/* General unary and binary expressions */
 	AST_EXPR_UNARY_OP,
+	AST_EXPR_BINARY_OP,
 };
 
 struct ast_expression {
@@ -83,6 +118,7 @@ struct ast_expression {
 		struct ast_char_constant		*char_cst;
 		struct ast_string_literal		*str_lit;
 		struct ast_unary_operation		*unary_op;
+		struct ast_binary_operation		*binary_op;
 	};
 };
 
@@ -96,5 +132,8 @@ struct ast_expression *create_str_expr(char *value);
 
 struct ast_expression *create_unary_expr(enum ast_unary_op_type kind,
 					 struct ast_expression *expr);
+struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
+					  struct ast_expression *lexpr,
+					  struct ast_expression *rexpr);
 
 #endif /* _AST_H */
