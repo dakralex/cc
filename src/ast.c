@@ -141,6 +141,21 @@ struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
 	return result;
 }
 
+struct ast_expression *create_call_expr(struct ast_expression *callable,
+					struct ast_expression *arg_head)
+{
+	struct ast_expression *result;
+
+	assert(callable != NULL);
+	/* arg_head may be NULL, if there are no arguments specified */
+
+	result = __create_expr(AST_EXPR_CALL);
+	result->call->callable = callable;
+	result->call->arg_head = arg_head;
+
+	return result;
+}
+
 struct ast_expression *create_cond_expr(struct ast_expression *cond,
 					struct ast_expression *texpr,
 					struct ast_expression *fexpr)

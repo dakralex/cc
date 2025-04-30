@@ -72,6 +72,7 @@ void yyerror(const char *);
 
 %nterm <expr>		primary_expression
 %nterm <expr>		postfix_expression
+%nterm <expr>		argument_expression_list
 %nterm <expr>		unary_expression
 %nterm <unary_op>	unary_operator
 %nterm <expr>		cast_expression
@@ -107,9 +108,9 @@ postfix_expression
 	| postfix_expression '[' expression ']'
 	{ /* TODO array subscript operation */ }
 	| postfix_expression '(' ')'
-	{ /* TODO call expression with no parameters */ }
+	{ $$ = create_call_expr($1, NULL); }
 	| postfix_expression '(' argument_expression_list ')'
-	{ /* TODO call expression with parameters */ }
+	{ $$ = create_call_expr($1, $3); }
 	| postfix_expression '.' IDENTIFIER
 	{ /* TODO member access operation */ }
 	| postfix_expression PTR_OP IDENTIFIER
@@ -125,8 +126,8 @@ postfix_expression
 	;
 
 argument_expression_list
-	: assignment_expression
-	| argument_expression_list ',' assignment_expression
+	: assignment_expression { $$ = $1; }
+	| argument_expression_list ',' assignment_expression { $$ = append_expr($3, $1); }
 	;
 
 unary_expression
