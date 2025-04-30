@@ -93,6 +93,9 @@ void yyerror(const char *);
 %nterm <expr>		expression
 %nterm <expr>		constant_expression
 %nterm <stmt>		statement
+%nterm <stmt>		compound_statement
+%nterm <stmt>		block_item_list
+%nterm <stmt>		block_item
 %nterm <stmt>		expression_statement
 
 %%
@@ -498,7 +501,7 @@ designator
 
 statement
 	: labeled_statement
-	| compound_statement
+	| compound_statement { $$ = $1; }
 	| expression_statement { $$ = $1; }
 	| selection_statement
 	| iteration_statement
@@ -512,18 +515,18 @@ labeled_statement
 	;
 
 compound_statement
-	: '{' '}'
-	| '{' block_item_list '}'
+	: '{' '}' { $$ = NULL; }
+	| '{' block_item_list '}' { $$ = create_compound_stmt($2); }
 	;
 
 block_item_list
-	: block_item
-	| block_item_list block_item
+	: block_item { $$ = $1; }
+	| block_item_list block_item { $$ = append_stmt($2, $1); }
 	;
 
 block_item
-	: declaration
-	| statement
+	: declaration { /* TODO declaration statements */ }
+	| statement { $$ = $1; }
 	;
 
 expression_statement

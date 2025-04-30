@@ -203,7 +203,17 @@ struct ast_statement *__create_stmt(enum ast_statement_type kind)
 
 	result->kind = kind;
 
+	INIT_LIST_HEAD(&result->stmt_list);
+
 	return result;
+}
+
+struct ast_statement *append_stmt(struct ast_statement *stmt,
+				  struct ast_statement *head)
+{
+	list_add(&stmt->stmt_list, &head->stmt_list);
+
+	return stmt;
 }
 
 struct ast_statement *create_expr_stmt(struct ast_expression *expr)
@@ -215,6 +225,21 @@ struct ast_statement *create_expr_stmt(struct ast_expression *expr)
 	result = __create_stmt(AST_STMT_EXPR);
 
 	result->expr = expr;
+
+	return result;
+}
+
+struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt)
+{
+	struct ast_statement *result;
+
+	assert(head_stmt != NULL);
+
+	result = __create_stmt(AST_STMT_COMPOUND);
+
+	/* TODO if needed? */
+	if (head_stmt)
+		append_stmt(result, head_stmt);
 
 	return result;
 }

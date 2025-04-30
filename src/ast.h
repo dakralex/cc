@@ -202,6 +202,9 @@ struct ast_statement;
 enum ast_statement_type {
 	/* Expression statements */
 	AST_STMT_EXPR,
+
+	/* Compound statements */
+	AST_STMT_COMPOUND,
 };
 
 struct ast_statement {
@@ -209,8 +212,11 @@ struct ast_statement {
 	union {
 		struct ast_expression		*expr;
 	};
+	struct list_head			stmt_list;
 };
 
+struct ast_statement *append_stmt(struct ast_statement *stmt, struct ast_statement *head);
 struct ast_statement *create_expr_stmt(struct ast_expression *expr);
+struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
 
 #endif /* _AST_H */
