@@ -88,6 +88,8 @@ void yyerror(const char *);
 %nterm <expr>		conditional_expression
 %nterm <expr>		assignment_expression
 %nterm <asgmt_op>	assignment_operator
+%nterm <expr>		expression
+%nterm <expr>		constant_expression
 
 %%
 
@@ -259,12 +261,12 @@ assignment_operator
 	;
 
 expression
-	: assignment_expression
-	| expression ',' assignment_expression
+	: assignment_expression { $$ = $1; }
+	| expression ',' assignment_expression { $$ = append_expr($1, $3); }
 	;
 
 constant_expression
-	: conditional_expression
+	: conditional_expression { $$ = $1; }
 	;
 
 declaration

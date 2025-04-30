@@ -3,6 +3,15 @@
 #include <string.h>
 
 #include "ast.h"
+#include "list.h"
+
+struct ast_expression *append_expr(struct ast_expression *expr,
+				   struct ast_expression *head)
+{
+	list_add(&expr->expr_list, &head->expr_list);
+
+	return expr;
+}
 
 struct ast_expression *__create_expr(enum ast_expression_type kind)
 {
@@ -11,6 +20,8 @@ struct ast_expression *__create_expr(enum ast_expression_type kind)
 	result = (struct ast_expression *) calloc(1, sizeof(struct ast_expression));
 
 	result->kind = kind;
+
+	INIT_LIST_HEAD(&result->expr_list);
 
 	return result;
 }

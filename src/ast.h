@@ -2,6 +2,7 @@
 #define _AST_H
 
 #include "symtab.h"
+#include "list_types.h"
 
 /* Expressions */
 
@@ -157,7 +158,11 @@ struct ast_expression {
 		struct ast_conditional_expression	*cond;
 		struct ast_assignment			*asgmt;
 	};
+	struct list_head				expr_list;
 };
+
+struct ast_expression *append_expr(struct ast_expression *expr,
+				   struct ast_expression *head);
 
 struct ast_expression *create_identifier_expr(struct symtab *table,
 					      char *identifier);
