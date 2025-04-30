@@ -194,3 +194,27 @@ struct ast_expression *create_assign_expr(enum ast_assignment_type kind,
 
 	return result;
 }
+
+struct ast_statement *__create_stmt(enum ast_statement_type kind)
+{
+	struct ast_statement *result;
+
+	result = (struct ast_statement *) calloc(1, sizeof(struct ast_statement));
+
+	result->kind = kind;
+
+	return result;
+}
+
+struct ast_statement *create_expr_stmt(struct ast_expression *expr)
+{
+	struct ast_statement *result;
+
+	assert(expr != NULL);
+
+	result = __create_stmt(AST_STMT_EXPR);
+
+	result->expr = expr;
+
+	return result;
+}

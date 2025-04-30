@@ -27,6 +27,7 @@ void yyerror(const char *);
 	struct ast_expression		*expr;
 	enum ast_unary_op_type		unary_op;
 	enum ast_assignment_type	asgmt_op;
+	struct ast_statement		*stmt;
 };
 
 /* primary expression tokens */
@@ -91,6 +92,8 @@ void yyerror(const char *);
 %nterm <asgmt_op>	assignment_operator
 %nterm <expr>		expression
 %nterm <expr>		constant_expression
+%nterm <stmt>		statement
+%nterm <stmt>		expression_statement
 
 %%
 
@@ -496,7 +499,7 @@ designator
 statement
 	: labeled_statement
 	| compound_statement
-	| expression_statement
+	| expression_statement { $$ = $1; }
 	| selection_statement
 	| iteration_statement
 	| jump_statement
@@ -524,8 +527,8 @@ block_item
 	;
 
 expression_statement
-	: ';'
-	| expression ';'
+	: ';' { $$ = NULL; }
+	| expression ';' { $$ = create_expr_stmt($1); }
 	;
 
 selection_statement

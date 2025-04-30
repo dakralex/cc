@@ -194,4 +194,23 @@ struct ast_expression *create_assign_expr(enum ast_assignment_type kind,
 					  struct ast_expression *lhs,
 					  struct ast_expression *rhs);
 
+
+/* Statements */
+
+struct ast_statement;
+
+enum ast_statement_type {
+	/* Expression statements */
+	AST_STMT_EXPR,
+};
+
+struct ast_statement {
+	enum ast_statement_type			kind;
+	union {
+		struct ast_expression		*expr;
+	};
+};
+
+struct ast_statement *create_expr_stmt(struct ast_expression *expr);
+
 #endif /* _AST_H */
