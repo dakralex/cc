@@ -263,3 +263,13 @@ struct ast_statement *create_if_stmt(struct ast_expression *cond,
 
 	return result;
 }
+
+struct ast_statement *create_continue_stmt(void)
+{
+	return __create_stmt(AST_STMT_CONTINUE);
+}
+
+struct ast_statement *create_break_stmt(void)
+{
+	return __create_stmt(AST_STMT_BREAK);
+}

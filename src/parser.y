@@ -102,6 +102,7 @@ void yyerror(const char *);
 %nterm <stmt>		block_item
 %nterm <stmt>		expression_statement
 %nterm <stmt>		selection_statement
+%nterm <stmt>		jump_statement
 
 %%
 
@@ -510,7 +511,7 @@ statement
 	| expression_statement { $$ = $1; }
 	| selection_statement { $$ = $1; }
 	| iteration_statement
-	| jump_statement
+	| jump_statement { $$ = $1; }
 	;
 
 labeled_statement
@@ -558,8 +559,8 @@ iteration_statement
 
 jump_statement
 	: GOTO IDENTIFIER ';'
-	| CONTINUE ';'
-	| BREAK ';'
+	| CONTINUE ';' { $$ = create_continue_stmt(); }
+	| BREAK ';' { $$ = create_break_stmt(); }
 	| RETURN ';'
 	| RETURN expression ';'
 	;

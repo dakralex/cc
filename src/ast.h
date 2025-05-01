@@ -214,6 +214,10 @@ enum ast_statement_type {
 
 	/* Selection statements */
 	AST_STMT_IF,
+
+	/* Jump statements */
+	AST_STMT_CONTINUE,
+	AST_STMT_BREAK,
 };
 
 struct ast_statement {
@@ -231,5 +235,7 @@ struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
 struct ast_statement *create_if_stmt(struct ast_expression *cond,
 				     struct ast_statement *lbody,
 				     struct ast_statement *rbody);
+struct ast_statement *create_continue_stmt(void);
+struct ast_statement *create_break_stmt(void);
 
 #endif /* _AST_H */
