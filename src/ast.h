@@ -199,18 +199,28 @@ struct ast_expression *create_assign_expr(enum ast_assignment_type kind,
 
 struct ast_statement;
 
+struct ast_if_statement {
+	struct ast_expression		*cond;
+	struct ast_statement		*lbody;
+	struct ast_statement		*rbody;
+};
+
 enum ast_statement_type {
 	/* Expression statements */
 	AST_STMT_EXPR,
 
 	/* Compound statements */
 	AST_STMT_COMPOUND,
+
+	/* Selection statements */
+	AST_STMT_IF,
 };
 
 struct ast_statement {
 	enum ast_statement_type			kind;
 	union {
 		struct ast_expression		*expr;
+		struct ast_if_statement		*if_stmt;
 	};
 	struct list_head			stmt_list;
 };
@@ -218,5 +228,8 @@ struct ast_statement {
 struct ast_statement *append_stmt(struct ast_statement *stmt, struct ast_statement *head);
 struct ast_statement *create_expr_stmt(struct ast_expression *expr);
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
+struct ast_statement *create_if_stmt(struct ast_expression *cond,
+				     struct ast_statement *lbody,
+				     struct ast_statement *rbody);
 
 #endif /* _AST_H */

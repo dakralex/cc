@@ -243,3 +243,23 @@ struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt)
 
 	return result;
 }
+
+struct ast_statement *create_if_stmt(struct ast_expression *cond,
+				     struct ast_statement *lbody,
+				     struct ast_statement *rbody)
+{
+	struct ast_statement *result;
+
+	assert(cond != NULL);
+	/* lbody may be NULL if there's no then body */
+	/* rbody may be NULL if there's no else body */
+
+	result = __create_stmt(AST_STMT_IF);
+	result->if_stmt = (struct ast_if_statement *) calloc(1, sizeof(struct ast_if_statement));
+
+	result->if_stmt->cond = cond;
+	result->if_stmt->lbody = lbody;
+	result->if_stmt->rbody = rbody;
+
+	return result;
+}

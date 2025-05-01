@@ -71,6 +71,10 @@ void yyerror(const char *);
 
 %start translation_unit
 
+/* explicitly resolve the dangling else ambiguity */
+%precedence THEN
+%precedence ELSE
+
 %nterm <expr>		primary_expression
 %nterm <expr>		postfix_expression
 %nterm <expr>		argument_expression_list
@@ -97,6 +101,7 @@ void yyerror(const char *);
 %nterm <stmt>		block_item_list
 %nterm <stmt>		block_item
 %nterm <stmt>		expression_statement
+%nterm <stmt>		selection_statement
 
 %%
 
@@ -503,7 +508,7 @@ statement
 	: labeled_statement
 	| compound_statement { $$ = $1; }
 	| expression_statement { $$ = $1; }
-	| selection_statement
+	| selection_statement { $$ = $1; }
 	| iteration_statement
 	| jump_statement
 	;
@@ -535,8 +540,10 @@ expression_statement
 	;
 
 selection_statement
-	: IF '(' expression ')' statement
+	: IF '(' expression ')' statement %prec THEN
+	{ $$ = create_if_stmt($3, $5, NULL); }
 	| IF '(' expression ')' statement ELSE statement
+	{ $$ = create_if_stmt($3, $5, $7); }
 	| SWITCH '(' expression ')' statement
 	;
 
