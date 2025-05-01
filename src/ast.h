@@ -210,6 +210,10 @@ struct ast_while_statement {
 	struct ast_statement		*body;
 };
 
+struct ast_return_statement {
+	struct ast_expression		*expr;
+};
+
 enum ast_statement_type {
 	/* Expression statements */
 	AST_STMT_EXPR,
@@ -227,6 +231,7 @@ enum ast_statement_type {
 	/* Jump statements */
 	AST_STMT_CONTINUE,
 	AST_STMT_BREAK,
+	AST_STMT_RETURN,
 };
 
 struct ast_statement {
@@ -235,6 +240,7 @@ struct ast_statement {
 		struct ast_expression		*expr;
 		struct ast_if_statement		*if_stmt;
 		struct ast_while_statement	*while_stmt;
+		struct ast_return_statement	*return_stmt;
 	};
 	struct list_head			stmt_list;
 };
@@ -250,5 +256,6 @@ struct ast_statement *create_while_stmt(enum ast_statement_type kind,
 					struct ast_statement *body);
 struct ast_statement *create_continue_stmt(void);
 struct ast_statement *create_break_stmt(void);
+struct ast_statement *create_return_stmt(struct ast_expression *expr);
 
 #endif /* _AST_H */

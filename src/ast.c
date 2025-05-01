@@ -292,3 +292,15 @@ struct ast_statement *create_break_stmt(void)
 {
 	return __create_stmt(AST_STMT_BREAK);
 }
+
+struct ast_statement *create_return_stmt(struct ast_expression *expr)
+{
+	struct ast_statement *result;
+
+	result = __create_stmt(AST_STMT_RETURN);
+	result->return_stmt = (struct ast_return_statement *) calloc(1, sizeof(struct ast_return_statement));
+
+	result->return_stmt->expr = expr;
+
+	return result;
+}

@@ -564,8 +564,8 @@ jump_statement
 	: GOTO IDENTIFIER ';'
 	| CONTINUE ';' { $$ = create_continue_stmt(); }
 	| BREAK ';' { $$ = create_break_stmt(); }
-	| RETURN ';'
-	| RETURN expression ';'
+	| RETURN ';' { $$ = create_return_stmt(NULL); }
+	| RETURN expression ';' { $$ = create_return_stmt($2); }
 	;
 
 translation_unit
