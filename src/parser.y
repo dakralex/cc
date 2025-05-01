@@ -102,6 +102,7 @@ void yyerror(const char *);
 %nterm <stmt>		block_item
 %nterm <stmt>		expression_statement
 %nterm <stmt>		selection_statement
+%nterm <stmt>		iteration_statement
 %nterm <stmt>		jump_statement
 
 %%
@@ -510,7 +511,7 @@ statement
 	| compound_statement { $$ = $1; }
 	| expression_statement { $$ = $1; }
 	| selection_statement { $$ = $1; }
-	| iteration_statement
+	| iteration_statement { $$ = $1; }
 	| jump_statement { $$ = $1; }
 	;
 
@@ -550,7 +551,9 @@ selection_statement
 
 iteration_statement
 	: WHILE '(' expression ')' statement
+	{ $$ = create_while_stmt(AST_STMT_WHILE, $3, $5); }
 	| DO statement WHILE '(' expression ')' ';'
+	{ $$ = create_while_stmt(AST_STMT_DO_WHILE, $5, $2); }
 	| FOR '(' expression_statement expression_statement ')' statement
 	| FOR '(' expression_statement expression_statement expression ')' statement
 	| FOR '(' declaration expression_statement ')' statement

@@ -205,6 +205,11 @@ struct ast_if_statement {
 	struct ast_statement		*rbody;
 };
 
+struct ast_while_statement {
+	struct ast_expression		*cond;
+	struct ast_statement		*body;
+};
+
 enum ast_statement_type {
 	/* Expression statements */
 	AST_STMT_EXPR,
@@ -214,6 +219,10 @@ enum ast_statement_type {
 
 	/* Selection statements */
 	AST_STMT_IF,
+
+	/* Iteration statements */
+	AST_STMT_WHILE,
+	AST_STMT_DO_WHILE,
 
 	/* Jump statements */
 	AST_STMT_CONTINUE,
@@ -225,6 +234,7 @@ struct ast_statement {
 	union {
 		struct ast_expression		*expr;
 		struct ast_if_statement		*if_stmt;
+		struct ast_while_statement	*while_stmt;
 	};
 	struct list_head			stmt_list;
 };
@@ -235,6 +245,9 @@ struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
 struct ast_statement *create_if_stmt(struct ast_expression *cond,
 				     struct ast_statement *lbody,
 				     struct ast_statement *rbody);
+struct ast_statement *create_while_stmt(enum ast_statement_type kind,
+					struct ast_expression *cond,
+					struct ast_statement *body);
 struct ast_statement *create_continue_stmt(void);
 struct ast_statement *create_break_stmt(void);
 

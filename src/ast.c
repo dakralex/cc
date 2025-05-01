@@ -264,6 +264,25 @@ struct ast_statement *create_if_stmt(struct ast_expression *cond,
 	return result;
 }
 
+struct ast_statement *create_while_stmt(enum ast_statement_type kind,
+					struct ast_expression *cond,
+					struct ast_statement *body)
+{
+	struct ast_statement *result;
+
+	assert(AST_STMT_WHILE == kind || AST_STMT_DO_WHILE == kind);
+	assert(cond != NULL);
+	/* body may be NULL if there's no body */
+
+	result = __create_stmt(kind);
+	result->while_stmt = (struct ast_while_statement *) calloc(1, sizeof(struct ast_while_statement));
+
+	result->while_stmt->cond = cond;
+	result->while_stmt->body = body;
+
+	return result;
+}
+
 struct ast_statement *create_continue_stmt(void)
 {
 	return __create_stmt(AST_STMT_CONTINUE);
