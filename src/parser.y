@@ -118,6 +118,7 @@ void yyerror(const char *);
 %nterm <decltor>	direct_declarator
 %nterm <type>		type_name
 %nterm <stmt>		statement
+%nterm <stmt>		labeled_statement
 %nterm <stmt>		compound_statement
 %nterm <stmt>		block_item_list
 %nterm <stmt>		block_item
@@ -560,7 +561,7 @@ designator
 	;
 
 statement
-	: labeled_statement
+	: labeled_statement { $$ = $1; }
 	| compound_statement { $$ = $1; }
 	| expression_statement { $$ = $1; }
 	| selection_statement { $$ = $1; }
@@ -570,8 +571,11 @@ statement
 
 labeled_statement
 	: IDENTIFIER ':' statement
+	{ $$ = create_label_stmt(curr_table, $1, $3); }
 	| CASE constant_expression ':' statement
+	{ /* TODO case statement */ }
 	| DEFAULT ':' statement
+	{ /* TODO default case statement */ }
 	;
 
 compound_statement
@@ -614,7 +618,7 @@ iteration_statement
 	;
 
 jump_statement
-	: GOTO IDENTIFIER ';'
+	: GOTO IDENTIFIER ';' { $$ = create_goto_stmt(curr_table, $2); }
 	| CONTINUE ';' { $$ = create_continue_stmt(); }
 	| BREAK ';' { $$ = create_break_stmt(); }
 	| RETURN ';' { $$ = create_return_stmt(NULL); }

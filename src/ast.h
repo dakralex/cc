@@ -208,6 +208,11 @@ struct ast_expression *create_assign_expr(enum ast_assignment_type kind,
 
 struct ast_statement;
 
+struct ast_label_statement {
+	struct ast_identifier		*id;
+	struct ast_statement		*stmt;
+};
+
 struct ast_if_statement {
 	struct ast_expression		*cond;
 	struct ast_statement		*lbody;
@@ -217,6 +222,10 @@ struct ast_if_statement {
 struct ast_while_statement {
 	struct ast_expression		*cond;
 	struct ast_statement		*body;
+};
+
+struct ast_goto_statement {
+	struct ast_identifier		*id;
 };
 
 struct ast_return_statement {
@@ -230,6 +239,9 @@ enum ast_statement_type {
 	/* Declaration statements */
 	AST_STMT_DECLARATION,
 
+	/* Labeled statements */
+	AST_STMT_LABEL,
+
 	/* Compound statements */
 	AST_STMT_COMPOUND,
 
@@ -241,6 +253,7 @@ enum ast_statement_type {
 	AST_STMT_DO_WHILE,
 
 	/* Jump statements */
+	AST_STMT_GOTO,
 	AST_STMT_CONTINUE,
 	AST_STMT_BREAK,
 	AST_STMT_RETURN,
@@ -253,8 +266,10 @@ struct ast_statement {
 	union {
 		struct ast_expression		*expr;
 		struct ast_declaration		*decl;
+		struct ast_label_statement	*label_stmt;
 		struct ast_if_statement		*if_stmt;
 		struct ast_while_statement	*while_stmt;
+		struct ast_goto_statement	*goto_stmt;
 		struct ast_return_statement	*return_stmt;
 	};
 	struct list_head			stmt_list;
@@ -263,6 +278,9 @@ struct ast_statement {
 struct ast_statement *append_stmt(struct ast_statement *stmt, struct ast_statement *head);
 struct ast_statement *create_expr_stmt(struct ast_expression *expr);
 struct ast_statement *create_decl_stmt(struct ast_declaration *decl);
+struct ast_statement *create_label_stmt(struct symtab *table,
+					char *identifier,
+					struct ast_statement *stmt);
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
 struct ast_statement *create_if_stmt(struct ast_expression *cond,
 				     struct ast_statement *lbody,
@@ -270,6 +288,7 @@ struct ast_statement *create_if_stmt(struct ast_expression *cond,
 struct ast_statement *create_while_stmt(enum ast_statement_type kind,
 					struct ast_expression *cond,
 					struct ast_statement *body);
+struct ast_statement *create_goto_stmt(struct symtab *table, char *identifier);
 struct ast_statement *create_continue_stmt(void);
 struct ast_statement *create_break_stmt(void);
 struct ast_statement *create_return_stmt(struct ast_expression *expr);

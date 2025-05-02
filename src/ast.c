@@ -275,6 +275,25 @@ struct ast_statement *create_decl_stmt(struct ast_declaration *decl)
 	return result;
 }
 
+struct ast_statement *create_label_stmt(struct symtab *table,
+					char *identifier,
+					struct ast_statement *stmt)
+{
+	struct ast_statement *result;
+
+	assert(table != NULL);
+	assert(identifier != NULL);
+	assert(stmt != NULL);
+
+	result = __create_stmt(AST_STMT_LABEL);
+	result->label_stmt = (struct ast_label_statement *) calloc(1, sizeof(struct ast_label_statement));
+
+	result->label_stmt->id = __declare_identifier(table, identifier, NULL);
+	result->label_stmt->stmt = stmt;
+
+	return result;
+}
+
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt)
 {
 	struct ast_statement *result;
@@ -325,6 +344,22 @@ struct ast_statement *create_while_stmt(enum ast_statement_type kind,
 
 	result->while_stmt->cond = cond;
 	result->while_stmt->body = body;
+
+	return result;
+}
+
+struct ast_statement *create_goto_stmt(struct symtab *table,
+				       char *identifier)
+{
+	struct ast_statement *result;
+
+	assert(table != NULL);
+	assert(identifier != NULL);
+
+	result = __create_stmt(AST_STMT_GOTO);
+	result->goto_stmt = (struct ast_goto_statement *) calloc(1, sizeof(struct ast_goto_statement));
+
+	result->goto_stmt->id = __create_identifier(table, identifier);
 
 	return result;
 }
