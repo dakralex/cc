@@ -179,9 +179,51 @@ int symtab_tput(struct symtab *table, char *identifier, struct ast_declaration *
 	return 1;
 }
 
+char *get_ctype_signedness(struct ast_type *type)
+{
+	if (type->f_unsigned)
+		return "unsigned ";
+	else
+		return "";
+}
+
+char *get_ctype_name(struct ast_type *type)
+{
+	switch (type->ctype) {
+		case AST_CTYPE_CHAR:
+			return "char";
+		case AST_CTYPE_SHORT_INT:
+			return "short";
+		case AST_CTYPE_INT:
+			return "int";
+		case AST_CTYPE_LONG_INT:
+			return "long";
+		case AST_CTYPE_LONG_LONG_INT:
+			return "long long";
+		case AST_CTYPE_FLOAT:
+			return "float";
+		case AST_CTYPE_DOUBLE:
+			return "double";
+		case AST_CTYPE_LONG_DOUBLE:
+			return "long double";
+		case AST_CTYPE_BOOL:
+			return "_Bool";
+		case AST_CTYPE_FLOAT_COMPLEX:
+			return "float _Complex";
+		case AST_CTYPE_DOUBLE_COMPLEX:
+			return "double _Complex";
+		case AST_CTYPE_LONG_DOUBLE_COMPLEX:
+			return "long double _Complex";
+		case AST_CTYPE_UNKNOWN:
+		default:
+			return "unknown";
+	}
+}
+
 void __symtab_dump(struct symtab *table)
 {
 	size_t i;
+	struct ast_declaration *curr_decl;
 
 	printf("symtab %p {\n\t.size = %zu,\n\t.capacity = %zu,\n\t.size_limit = %zu,\n",
 		(void *) table,
@@ -193,6 +235,12 @@ void __symtab_dump(struct symtab *table)
 
 	for (i = 0; i < table->capacity; ++i) {
 		printf("\t\t[%zu] = { .identifier = \"%s\" }\n", i, table->entries[i].identifier);
+		curr_decl = table->entries[i].decl;
+		if (curr_decl != NULL) {
+			printf("\t\t\t +- decl { .type = \"%s%s\" }\n",
+				get_ctype_signedness(curr_decl->type),
+				get_ctype_name(curr_decl->type));
+		}
 	}
 
 	printf("\t}\n}\n");
