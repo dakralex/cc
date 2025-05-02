@@ -585,7 +585,7 @@ block_item_list
 	;
 
 block_item
-	: declaration { /* TODO declaration statements */ }
+	: declaration { $$ = create_decl_stmt($1); }
 	| statement { $$ = $1; }
 	;
 

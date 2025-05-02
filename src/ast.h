@@ -227,6 +227,9 @@ enum ast_statement_type {
 	/* Expression statements */
 	AST_STMT_EXPR,
 
+	/* Declaration statements */
+	AST_STMT_DECLARATION,
+
 	/* Compound statements */
 	AST_STMT_COMPOUND,
 
@@ -243,10 +246,13 @@ enum ast_statement_type {
 	AST_STMT_RETURN,
 };
 
+struct ast_declaration;
+
 struct ast_statement {
 	enum ast_statement_type			kind;
 	union {
 		struct ast_expression		*expr;
+		struct ast_declaration		*decl;
 		struct ast_if_statement		*if_stmt;
 		struct ast_while_statement	*while_stmt;
 		struct ast_return_statement	*return_stmt;
@@ -256,6 +262,7 @@ struct ast_statement {
 
 struct ast_statement *append_stmt(struct ast_statement *stmt, struct ast_statement *head);
 struct ast_statement *create_expr_stmt(struct ast_expression *expr);
+struct ast_statement *create_decl_stmt(struct ast_declaration *decl);
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
 struct ast_statement *create_if_stmt(struct ast_expression *cond,
 				     struct ast_statement *lbody,

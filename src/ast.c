@@ -262,6 +262,19 @@ struct ast_statement *create_expr_stmt(struct ast_expression *expr)
 	return result;
 }
 
+struct ast_statement *create_decl_stmt(struct ast_declaration *decl)
+{
+	struct ast_statement *result;
+
+	assert(decl != NULL);
+
+	result = __create_stmt(AST_STMT_DECLARATION);
+
+	result->decl = decl;
+
+	return result;
+}
+
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt)
 {
 	struct ast_statement *result;
