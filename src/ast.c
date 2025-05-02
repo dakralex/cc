@@ -604,3 +604,38 @@ struct ast_declaration *create_decls(struct symtab *table,
 
 	return curr_decl;
 }
+
+struct ast_declaration *create_tunit_decl()
+{
+	return __create_decl(AST_DECL_TRANSLATION_UNIT);
+}
+
+struct ast_declaration *create_func_decl(struct symtab *table,
+					 struct ast_declaration_specs *decl_specs,
+					struct ast_declarator *decltor,
+					 struct ast_statement *body)
+{
+	struct ast_declaration *result;
+	enum ast_storage_class storage_class;
+	struct ast_type *type;
+
+	assert(table != NULL);
+	assert(decltor != NULL);
+	assert(decl_specs != NULL);
+
+	type = create_type_from_declspecs(decl_specs);
+	storage_class = decl_specs->storage_class;
+
+	result = __create_decl(AST_DECL_FUNCTION);
+
+	result->storage_class = storage_class;
+	result->type = type;
+	result->id = __declare_identifier(table, decltor->id, result);
+
+	result->func = (struct ast_function *) calloc(1, sizeof(struct ast_function));
+
+	result->func->table = table;
+	result->func->body = body;
+
+	return result;
+}

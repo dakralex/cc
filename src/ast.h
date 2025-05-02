@@ -340,6 +340,7 @@ struct ast_declaration_specs {
 
 enum ast_type_kind {
 	AST_TYPE_PRIMITIVE,
+	AST_TYPE_FUNCTION,
 };
 
 enum ast_ctype {
@@ -360,6 +361,11 @@ enum ast_ctype {
 	AST_CTYPE_LONG_DOUBLE_COMPLEX,
 };
 
+struct ast_function_type {
+	struct ast_type		*ret_type;
+	/* TODO Parameter Type List */
+};
+
 struct ast_type {
 	enum ast_type_kind			kind;
 	unsigned int				f_const : 1;
@@ -369,11 +375,20 @@ struct ast_type {
 
 	union {
 		enum ast_ctype			ctype;
+		struct ast_function_type	*func_type;
 	};
+};
+
+struct ast_function {
+	struct symtab			*table;
+	struct ast_statement		*body;
 };
 
 enum ast_declaration_type {
 	AST_DECL_IDENTIFIER,
+	AST_DECL_FUNCTION,
+
+	AST_DECL_TRANSLATION_UNIT,
 };
 
 struct ast_declarator {
@@ -387,6 +402,9 @@ struct ast_declaration {
 	enum ast_storage_class		storage_class;
 	struct ast_type			*type;
 	struct ast_identifier		*id;
+	union {
+		struct ast_function	*func;
+	};
 	struct list_head		decl_list;
 };
 
@@ -414,5 +432,10 @@ struct ast_declaration *create_decl(struct symtab *table,
 struct ast_declaration *create_decls(struct symtab *table,
 				     struct ast_declaration_specs *decl_specs,
 				     struct ast_declarator *decltor);
+struct ast_declaration *create_tunit_decl();
+struct ast_declaration *create_func_decl(struct symtab *table,
+					 struct ast_declaration_specs *decl_specs,
+					struct ast_declarator *decltor,
+					 struct ast_statement *body);
 
 #endif /* _AST_H */

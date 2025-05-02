@@ -14,6 +14,7 @@
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
+struct ast_declaration *ast_tree;
 
 extern int yylex();
 void yyerror(const char *);
@@ -124,6 +125,9 @@ void yyerror(const char *);
 %nterm <stmt>		selection_statement
 %nterm <stmt>		iteration_statement
 %nterm <stmt>		jump_statement
+%nterm <decl>		translation_unit
+%nterm <decl>		external_declaration
+%nterm <decl>		function_definition
 
 %%
 
@@ -618,18 +622,25 @@ jump_statement
 	;
 
 translation_unit
-	: external_declaration
-	| translation_unit external_declaration
+	: external_declaration { $$ = append_decl($1, ast_tree); }
+	| translation_unit external_declaration { $$ = append_decl($2, $1); }
 	;
 
 external_declaration
-	: function_definition
-	| declaration
+	: function_definition { $$ = $1; }
+	| declaration { $$ = $1; }
 	;
 
 function_definition
 	: declaration_specifiers declarator declaration_list compound_statement
+	{
+		/* TODO Old-style function parameter declaration */
+		$$ = create_func_decl(curr_table, $1, $2, $4);
+	}
 	| declaration_specifiers declarator compound_statement
+	{
+		$$ = create_func_decl(curr_table, $1, $2, $3);
+	}
 	;
 
 declaration_list
@@ -653,6 +664,9 @@ int main(int argc, char **argv)
 	int ret;
 	char *infilename = NULL;
 	char *outfilename = NULL;
+
+	ast_tree = create_tunit_decl();
+	symtab_init(&global_table, 4);
 
 	for (i = 1; i < argc; i++) {
 		if (*argv[i] == '-') {
