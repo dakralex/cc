@@ -384,6 +384,34 @@ struct ast_statement *create_while_stmt(enum ast_statement_type kind,
 	return result;
 }
 
+struct ast_statement *create_for_stmt(enum ast_for_init_type kind,
+				      void *init,
+				      struct ast_statement *cond,
+				      struct ast_expression *advance,
+				      struct ast_statement *body)
+{
+	struct ast_statement *result;
+
+	/* FIXME non-existant condition should be replaced by non-zero value */
+	assert(cond != NULL);
+	assert(cond->kind == AST_STMT_EXPR);
+	/* init, advance, and body may be NULL if they're omitted */
+
+	result = __create_stmt(AST_STMT_FOR);
+	result->for_stmt = (struct ast_for_statement *) calloc(1, sizeof(struct ast_for_statement));
+
+	/* FIXME Improve this by a properly typed init variable or helper */
+	if (kind == AST_FOR_INIT_DECL)
+		init = create_decl_stmt((struct ast_declaration *) init);
+
+	result->for_stmt->init = (struct ast_statement *) init;
+	result->for_stmt->cond = cond->expr;
+	result->for_stmt->advance = advance;
+	result->for_stmt->body = body;
+
+	return result;
+}
+
 struct ast_statement *create_goto_stmt(struct symtab *table,
 				       char *identifier)
 {

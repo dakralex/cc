@@ -234,6 +234,18 @@ struct ast_while_statement {
 	struct ast_statement		*body;
 };
 
+enum ast_for_init_type {
+	AST_FOR_INIT_STMT,
+	AST_FOR_INIT_DECL,
+};
+
+struct ast_for_statement {
+	struct ast_statement		*init;
+	struct ast_expression		*cond;
+	struct ast_expression		*advance;
+	struct ast_statement		*body;
+};
+
 struct ast_goto_statement {
 	struct ast_identifier		*id;
 };
@@ -264,6 +276,7 @@ enum ast_statement_type {
 	/* Iteration statements */
 	AST_STMT_WHILE,
 	AST_STMT_DO_WHILE,
+	AST_STMT_FOR,
 
 	/* Jump statements */
 	AST_STMT_GOTO,
@@ -284,6 +297,7 @@ struct ast_statement {
 		struct ast_if_statement		*if_stmt;
 		struct ast_switch_statement	*switch_stmt;
 		struct ast_while_statement	*while_stmt;
+		struct ast_for_statement	*for_stmt;
 		struct ast_goto_statement	*goto_stmt;
 		struct ast_return_statement	*return_stmt;
 	};
@@ -306,6 +320,11 @@ struct ast_statement *create_switch_stmt(struct ast_expression *expr, struct ast
 struct ast_statement *create_while_stmt(enum ast_statement_type kind,
 					struct ast_expression *cond,
 					struct ast_statement *body);
+struct ast_statement *create_for_stmt(enum ast_for_init_type kind,
+				      void *init,
+				      struct ast_statement *cond,
+				      struct ast_expression *advance,
+				      struct ast_statement *body);
 struct ast_statement *create_goto_stmt(struct symtab *table, char *identifier);
 struct ast_statement *create_continue_stmt(void);
 struct ast_statement *create_break_stmt(void);

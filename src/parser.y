@@ -613,9 +613,13 @@ iteration_statement
 	| DO statement WHILE '(' expression ')' ';'
 	{ $$ = create_while_stmt(AST_STMT_DO_WHILE, $5, $2); }
 	| FOR '(' expression_statement expression_statement ')' statement
+	{ $$ = create_for_stmt(AST_FOR_INIT_STMT, $3, $4, NULL, $6); }
 	| FOR '(' expression_statement expression_statement expression ')' statement
+	{ $$ = create_for_stmt(AST_FOR_INIT_STMT, $3, $4, $5, $7); }
 	| FOR '(' declaration expression_statement ')' statement
+	{ $$ = create_for_stmt(AST_FOR_INIT_DECL, $3, $4, NULL, $6); }
 	| FOR '(' declaration expression_statement expression ')' statement
+	{ $$ = create_for_stmt(AST_FOR_INIT_DECL, $3, $4, $5, $7); }
 	;
 
 jump_statement
