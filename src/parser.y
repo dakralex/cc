@@ -27,6 +27,11 @@ void yyerror(const char *);
 	struct ast_expression		*expr;
 	enum ast_unary_op_type		unary_op;
 	enum ast_assignment_type	asgmt_op;
+	struct ast_declaration_specs	*decl_specs;
+	enum ast_storage_class		storclass;
+	enum ast_type_specifier		typespec;
+	enum ast_type_qualifier		typequal;
+	enum ast_function_specifier	funcspec;
 	struct ast_statement		*stmt;
 };
 
@@ -96,6 +101,12 @@ void yyerror(const char *);
 %nterm <asgmt_op>	assignment_operator
 %nterm <expr>		expression
 %nterm <expr>		constant_expression
+%nterm <decl_specs>	declaration_specifiers
+%nterm <storclass>	storage_class_specifier
+%nterm <typespec>	type_specifier
+%nterm <decl_specs>	specifier_qualifier_list
+%nterm <typequal>	type_qualifier
+%nterm <funcspec>	function_specifier
 %nterm <stmt>		statement
 %nterm <stmt>		compound_statement
 %nterm <stmt>		block_item_list
@@ -290,13 +301,21 @@ declaration
 
 declaration_specifiers
 	: storage_class_specifier
+	{ $$ = set_storage_class(create_decl_specs(), $1); }
 	| storage_class_specifier declaration_specifiers
+	{ $$ = set_storage_class($2, $1); }
 	| type_specifier
+	{ $$ = add_type_specifier(create_decl_specs(), $1); }
 	| type_specifier declaration_specifiers
+	{ $$ = add_type_specifier($2, $1); }
 	| type_qualifier
+	{ $$ = add_type_qualifier(create_decl_specs(), $1); }
 	| type_qualifier declaration_specifiers
+	{ $$ = add_type_qualifier($2, $1); }
 	| function_specifier
+	{ $$ = add_func_specifier(create_decl_specs(), $1); }
 	| function_specifier declaration_specifiers
+	{ $$ = add_func_specifier($2, $1); }
 	;
 
 init_declarator_list
@@ -310,28 +329,28 @@ init_declarator
 	;
 
 storage_class_specifier
-	: TYPEDEF
-	| EXTERN
-	| STATIC
-	| AUTO
-	| REGISTER
+	: TYPEDEF { $$ = AST_STORCLASS_TYPEDEF; }
+	| EXTERN { $$ = AST_STORCLASS_EXTERN; }
+	| STATIC { $$ = AST_STORCLASS_STATIC; }
+	| AUTO { $$ = AST_STORCLASS_AUTO; }
+	| REGISTER { $$ = AST_STORCLASS_REGISTER; }
 	;
 
 type_specifier
-	: VOID
-	| CHAR
-	| SHORT
-	| INT
-	| LONG
-	| FLOAT
-	| DOUBLE
-	| SIGNED
-	| UNSIGNED
-	| BOOL
-	| COMPLEX
-	| struct_or_union_specifier
-	| enum_specifier
-	| TYPE_NAME
+	: VOID { $$ = AST_TYPESPEC_VOID; }
+	| CHAR { $$ = AST_TYPESPEC_CHAR; }
+	| SHORT { $$ = AST_TYPESPEC_SHORT; }
+	| INT { $$ = AST_TYPESPEC_INT; }
+	| LONG { $$ = AST_TYPESPEC_LONG; }
+	| FLOAT { $$ = AST_TYPESPEC_FLOAT; }
+	| DOUBLE { $$ = AST_TYPESPEC_DOUBLE; }
+	| SIGNED { $$ = AST_TYPESPEC_SIGNED; }
+	| UNSIGNED { $$ = AST_TYPESPEC_UNSIGNED; }
+	| BOOL { $$ = AST_TYPESPEC_BOOL; }
+	| COMPLEX { $$ = AST_TYPESPEC_COMPLEX; }
+	| struct_or_union_specifier { /* TODO struct/union type */ }
+	| enum_specifier { /* TODO enum type */ }
+	| TYPE_NAME { /* TODO type definitions */ }
 	;
 
 struct_or_union_specifier
@@ -356,9 +375,13 @@ struct_declaration
 
 specifier_qualifier_list
 	: type_specifier specifier_qualifier_list
+	{ $$ = add_type_specifier($2, $1); }
 	| type_specifier
+	{ $$ = add_type_specifier(create_decl_specs(), $1); }
 	| type_qualifier specifier_qualifier_list
+	{ $$ = add_type_qualifier($2, $1); }
 	| type_qualifier
+	{ $$ = add_type_qualifier(create_decl_specs(), $1); }
 	;
 
 struct_declarator_list
@@ -391,13 +414,13 @@ enumerator
 	;
 
 type_qualifier
-	: CONST
-	| RESTRICT
-	| VOLATILE
+	: CONST { $$ = AST_TYPEQUAL_CONST; }
+	| RESTRICT { $$ = AST_TYPEQUAL_RESTRICT; }
+	| VOLATILE { $$ = AST_TYPEQUAL_VOLATILE; }
 	;
 
 function_specifier
-	: INLINE
+	: INLINE { $$ = AST_FUNCSPEC_INLINE; }
 	;
 
 declarator

@@ -258,4 +258,85 @@ struct ast_statement *create_continue_stmt(void);
 struct ast_statement *create_break_stmt(void);
 struct ast_statement *create_return_stmt(struct ast_expression *expr);
 
+
+/* Declarations, definitions & types */
+
+enum ast_storage_class {
+	AST_STORCLASS_NONE,
+	AST_STORCLASS_TYPEDEF,
+	AST_STORCLASS_EXTERN,
+	AST_STORCLASS_STATIC,
+	AST_STORCLASS_AUTO,
+	AST_STORCLASS_REGISTER,
+};
+
+enum ast_type_specifier {
+	AST_TYPESPEC_VOID,
+	AST_TYPESPEC_CHAR,
+	AST_TYPESPEC_SHORT,
+	AST_TYPESPEC_INT,
+	AST_TYPESPEC_LONG,
+	AST_TYPESPEC_FLOAT,
+	AST_TYPESPEC_DOUBLE,
+	AST_TYPESPEC_SIGNED,
+	AST_TYPESPEC_UNSIGNED,
+	AST_TYPESPEC_BOOL,
+	AST_TYPESPEC_COMPLEX,
+	/* TODO struct, union, enum */
+	/* TODO type names */
+};
+
+enum ast_type_qualifier {
+	AST_TYPEQUAL_CONST,
+	AST_TYPEQUAL_RESTRICT,
+	AST_TYPEQUAL_VOLATILE,
+};
+
+enum ast_function_specifier {
+	AST_FUNCSPEC_INLINE,
+};
+
+struct ast_declaration_specs {
+	enum ast_storage_class		storage_class;
+
+	union {
+		struct {
+			/* Type signedness */
+			unsigned int	f_signed : 1;
+			unsigned int	f_unsigned : 1;
+
+			/* Type specifiers */
+			unsigned int	f_void : 1;
+			unsigned int	f_char : 1;
+			unsigned int	f_short : 1;
+			unsigned int	f_int : 1;
+			unsigned int	f_long : 1;
+			unsigned int	f_long_long : 1;
+			unsigned int	f_float : 1;
+			unsigned int	f_double : 1;
+			unsigned int	f_bool : 1;
+			unsigned int	f_complex : 1;
+
+			/* Type qualifiers */
+			unsigned int	f_const : 1;
+			unsigned int	f_restrict : 1;
+			unsigned int	f_volatile : 1;
+
+			/* Function specifier */
+			unsigned int	f_inline : 1;
+		};
+		unsigned short int	flags;
+	};
+};
+
+struct ast_declaration_specs *create_decl_specs();
+struct ast_declaration_specs *set_storage_class(struct ast_declaration_specs *decl_specs,
+						enum ast_storage_class storage_class);
+struct ast_declaration_specs *add_type_specifier(struct ast_declaration_specs *decl_specs,
+						 enum ast_type_specifier type_specifier);
+struct ast_declaration_specs *add_type_qualifier(struct ast_declaration_specs *decl_specs,
+						 enum ast_type_qualifier type_qualifier);
+struct ast_declaration_specs *add_func_specifier(struct ast_declaration_specs *decl_specs,
+						 enum ast_function_specifier func_specifier);
+
 #endif /* _AST_H */

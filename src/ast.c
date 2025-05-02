@@ -304,3 +304,118 @@ struct ast_statement *create_return_stmt(struct ast_expression *expr)
 
 	return result;
 }
+
+struct ast_declaration_specs *create_decl_specs()
+{
+	struct ast_declaration_specs *result;
+
+	result = (struct ast_declaration_specs *) calloc(1, sizeof(struct ast_declaration_specs));
+
+	return result;
+}
+
+struct ast_declaration_specs *set_storage_class(struct ast_declaration_specs *decl_specs,
+						enum ast_storage_class storage_class)
+{
+	assert(decl_specs != NULL);
+
+	/* TODO Check whether the storage class is allowed */
+
+	if (decl_specs->storage_class == AST_STORCLASS_NONE)
+		decl_specs->storage_class = storage_class;
+	else { /* TODO Error handling */ };
+
+	return decl_specs;
+}
+
+struct ast_declaration_specs *add_type_specifier(struct ast_declaration_specs *decl_specs,
+						 enum ast_type_specifier type_specifier)
+{
+	assert(decl_specs != NULL);
+
+	/* TODO Check whether the type specifiers are allowed */
+	/* TODO enum, struct, union and type names will need more than an enum */
+
+	switch (type_specifier) {
+		case AST_TYPESPEC_VOID:
+			decl_specs->f_void = 1;
+			break;
+		case AST_TYPESPEC_CHAR:
+			decl_specs->f_char = 1;
+			break;
+		case AST_TYPESPEC_SHORT:
+			decl_specs->f_short = 1;
+			break;
+		case AST_TYPESPEC_INT:
+			decl_specs->f_int = 1;
+			break;
+		case AST_TYPESPEC_LONG:
+			if (decl_specs->f_long)
+				decl_specs->f_long_long = 1;
+			else
+				decl_specs->f_long = 1;
+
+			break;
+		case AST_TYPESPEC_FLOAT:
+			decl_specs->f_float = 1;
+			break;
+		case AST_TYPESPEC_DOUBLE:
+			decl_specs->f_double = 1;
+			break;
+		case AST_TYPESPEC_SIGNED:
+			decl_specs->f_signed = 1;
+			break;
+		case AST_TYPESPEC_UNSIGNED:
+			decl_specs->f_unsigned = 1;
+			break;
+		case AST_TYPESPEC_BOOL:
+			decl_specs->f_bool = 1;
+			break;
+		case AST_TYPESPEC_COMPLEX:
+			decl_specs->f_complex = 1;
+			break;
+		default: { /* TODO Error handling */ }
+	}
+
+	return decl_specs;
+}
+
+struct ast_declaration_specs *add_type_qualifier(struct ast_declaration_specs *decl_specs,
+						 enum ast_type_qualifier type_qualifier)
+{
+	assert(decl_specs != NULL);
+
+	/* TODO Check whether the type qualifiers are allowed */
+
+	switch (type_qualifier) {
+		case AST_TYPEQUAL_CONST:
+			decl_specs->f_const = 1;
+			break;
+		case AST_TYPEQUAL_RESTRICT:
+			decl_specs->f_restrict = 1;
+			break;
+		case AST_TYPEQUAL_VOLATILE:
+			decl_specs->f_volatile = 1;
+			break;
+		default: { /* TODO Error handling */ }
+	}
+
+	return decl_specs;
+}
+
+struct ast_declaration_specs *add_func_specifier(struct ast_declaration_specs *decl_specs,
+						 enum ast_function_specifier func_specifier)
+{
+	assert(decl_specs != NULL);
+
+	/* TODO Check whether the function specifiers are allowed */
+
+	switch (func_specifier) {
+		case AST_FUNCSPEC_INLINE:
+			decl_specs->f_inline = 1;
+			break;
+		default: { /* TODO Error handling */ }
+	}
+
+	return decl_specs;
+}
