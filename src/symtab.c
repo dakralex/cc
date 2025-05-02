@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "symtab.h"
+#include "ast.h"
 
 static inline size_t __symtab_get_size_limit(struct symtab *table)
 {
@@ -160,6 +161,20 @@ int symtab_put(struct symtab *table, char *identifier)
 
 	__symtab_put_at(table, index, identifier);
 	++table->size;
+
+	return 1;
+}
+
+int symtab_tput(struct symtab *table, char *identifier, struct ast_declaration *decl)
+{
+	struct symbol *symbol;
+
+	if (!symtab_put(table, identifier))
+		return 0;
+
+	symbol = symtab_get(table, identifier);
+
+	symbol->decl = decl;
 
 	return 1;
 }

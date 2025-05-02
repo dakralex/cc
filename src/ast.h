@@ -372,6 +372,24 @@ struct ast_type {
 	};
 };
 
+enum ast_declaration_type {
+	AST_DECL_IDENTIFIER,
+};
+
+struct ast_declarator {
+	enum ast_declaration_type	kind;
+	char				*id;
+	struct list_head		decltor_list;
+};
+
+struct ast_declaration {
+	enum ast_declaration_type	kind;
+	enum ast_storage_class		storage_class;
+	struct ast_type			*type;
+	struct ast_identifier		*id;
+	struct list_head		decl_list;
+};
+
 struct ast_declaration_specs *create_decl_specs();
 struct ast_declaration_specs *set_storage_class(struct ast_declaration_specs *decl_specs,
 						enum ast_storage_class storage_class);
@@ -383,5 +401,18 @@ struct ast_declaration_specs *add_func_specifier(struct ast_declaration_specs *d
 						 enum ast_function_specifier func_specifier);
 
 struct ast_type *create_type_from_declspecs(struct ast_declaration_specs *decl_specs);
+
+struct ast_declarator *append_decltor(struct ast_declarator *decltor,
+				      struct ast_declarator *head);
+struct ast_declarator *create_decltor(char *id);
+
+struct ast_declaration *append_decl(struct ast_declaration *decl, struct ast_declaration *head);
+struct ast_declaration *create_decl(struct symtab *table,
+				    struct ast_type *type,
+				    enum ast_storage_class storage_class,
+				    struct ast_declarator *decltor);
+struct ast_declaration *create_decls(struct symtab *table,
+				     struct ast_declaration_specs *decl_specs,
+				     struct ast_declarator *decltor);
 
 #endif /* _AST_H */

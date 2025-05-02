@@ -39,6 +39,22 @@ struct ast_identifier *__create_identifier(struct symtab *table,
 	return result;
 }
 
+struct ast_identifier *__declare_identifier(struct symtab *table,
+					   char *identifier,
+					   struct ast_declaration *decl)
+{
+	struct ast_identifier *result;
+
+	result = (struct ast_identifier *) calloc(1, sizeof(struct ast_identifier));
+
+	symtab_tput(table, identifier, decl);
+
+	result->name = identifier;
+	result->symbol = symtab_get(table, identifier);
+
+	return result;
+}
+
 struct ast_expression *create_identifier_expr(struct symtab *table,
 					      char *identifier)
 {
@@ -493,4 +509,98 @@ struct ast_type *create_type_from_declspecs(struct ast_declaration_specs *decl_s
 	}
 
 	return result;
+}
+
+struct ast_declarator *append_decltor(struct ast_declarator *decltor,
+				      struct ast_declarator *head)
+{
+	list_add(&decltor->decltor_list, &head->decltor_list);
+
+	return decltor;
+}
+
+struct ast_declarator *create_decltor(char *id)
+{
+	struct ast_declarator *result;
+
+	result = (struct ast_declarator *) calloc(1, sizeof(struct ast_declarator));
+
+	result->kind = AST_DECL_IDENTIFIER;
+	result->id = id;
+
+	INIT_LIST_HEAD(&result->decltor_list);
+
+	return result;
+}
+
+struct ast_declaration *__create_decl(enum ast_declaration_type kind)
+{
+	struct ast_declaration *result;
+
+	result = (struct ast_declaration *) calloc(1, sizeof(struct ast_declaration));
+
+	result->kind = kind;
+
+	INIT_LIST_HEAD(&result->decl_list);
+
+	return result;
+}
+
+struct ast_declaration *append_decl(struct ast_declaration *decl,
+				    struct ast_declaration *head)
+{
+	list_add(&decl->decl_list, &head->decl_list);
+
+	return decl;
+}
+
+struct ast_declaration *create_decl(struct symtab *table,
+				    struct ast_type *type,
+				    enum ast_storage_class storage_class,
+				    struct ast_declarator *decltor)
+{
+	struct ast_declaration *result;
+
+	assert(table != NULL);
+	assert(type != NULL);
+	assert(decltor != NULL);
+
+	result = __create_decl(decltor->kind);
+
+	result->storage_class = storage_class;
+	result->type = type;
+	result->id = __declare_identifier(table, decltor->id, result);
+
+	return result;
+}
+
+struct ast_declaration *create_decls(struct symtab *table,
+				     struct ast_declaration_specs *decl_specs,
+				     struct ast_declarator *decltor)
+{
+	struct ast_declarator *curr_decltor;
+	struct ast_declaration *last_decl = NULL;
+	struct ast_declaration *curr_decl = NULL;
+	enum ast_storage_class storage_class;
+	struct ast_type *type;
+
+	assert(table != NULL);
+	assert(decl_specs != NULL);
+	assert(decltor != NULL);
+
+	type = create_type_from_declspecs(decl_specs);
+	storage_class = decl_specs->storage_class;
+
+	curr_decl = create_decl(table, type, storage_class, decltor);
+
+	list_for_each_entry(curr_decltor, &decltor->decltor_list, decltor_list) {
+		curr_decl = create_decl(table, type, storage_class, curr_decltor);
+
+		if (last_decl != NULL)
+			append_decl(curr_decl, last_decl);
+
+		last_decl = curr_decl;
+	}
+
+	return curr_decl;
 }

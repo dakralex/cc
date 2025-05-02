@@ -27,7 +27,9 @@ void yyerror(const char *);
 	struct ast_expression		*expr;
 	enum ast_unary_op_type		unary_op;
 	enum ast_assignment_type	asgmt_op;
+	struct ast_declaration		*decl;
 	struct ast_declaration_specs	*decl_specs;
+	struct ast_declarator		*decltor;
 	struct ast_type			*type;
 	enum ast_storage_class		storclass;
 	enum ast_type_specifier		typespec;
@@ -102,12 +104,17 @@ void yyerror(const char *);
 %nterm <asgmt_op>	assignment_operator
 %nterm <expr>		expression
 %nterm <expr>		constant_expression
+%nterm <decl>		declaration
 %nterm <decl_specs>	declaration_specifiers
+%nterm <decltor>	init_declarator_list
+%nterm <decltor>	init_declarator
 %nterm <storclass>	storage_class_specifier
 %nterm <typespec>	type_specifier
 %nterm <decl_specs>	specifier_qualifier_list
 %nterm <typequal>	type_qualifier
 %nterm <funcspec>	function_specifier
+%nterm <decltor>	declarator
+%nterm <decltor>	direct_declarator
 %nterm <type>		type_name
 %nterm <stmt>		statement
 %nterm <stmt>		compound_statement
@@ -298,7 +305,9 @@ constant_expression
 
 declaration
 	: declaration_specifiers ';'
+	{ $$ = create_decls(curr_table, $1, NULL); /* TODO AFAICS only typedefs can land here */ }
 	| declaration_specifiers init_declarator_list ';'
+	{ $$ = create_decls(curr_table, $1, $2); }
 	;
 
 declaration_specifiers
@@ -321,13 +330,14 @@ declaration_specifiers
 	;
 
 init_declarator_list
-	: init_declarator
-	| init_declarator_list ',' init_declarator
+	: init_declarator { $$ = $1; }
+	| init_declarator_list ',' init_declarator { $$ = append_decltor($3, $1); }
 	;
 
 init_declarator
-	: declarator
+	: declarator { $$ = $1; }
 	| declarator '=' initializer
+	{ $$ = $1; /* TODO declarations with initializers */ }
 	;
 
 storage_class_specifier
@@ -426,24 +436,36 @@ function_specifier
 	;
 
 declarator
-	: pointer direct_declarator
-	| direct_declarator
+	: pointer direct_declarator { /* TODO declaration of pointers */ }
+	| direct_declarator { $$ = $1; }
 	;
 
 direct_declarator
 	: IDENTIFIER
-	| '(' declarator ')'
+	{ $$ = create_decltor($1); }
+	| '(' declarator ')' { $$ = $2; }
 	| direct_declarator '[' type_qualifier_list assignment_expression ']'
+	{ /* TODO declaration of qualified array of known size */ }
 	| direct_declarator '[' type_qualifier_list ']'
+	{ /* TODO declaration of qualified array */ }
 	| direct_declarator '[' assignment_expression ']'
+	{ /* TODO declaration of array of known size */ }
 	| direct_declarator '[' STATIC type_qualifier_list assignment_expression ']'
+	{ /* TODO declaration of qualified array pointed to first element (v1) */ }
 	| direct_declarator '[' type_qualifier_list STATIC assignment_expression ']'
+	{ /* TODO declaration of qualified array pointed to first element (v2) */ }
 	| direct_declarator '[' type_qualifier_list '*' ']'
+	{ /* TODO declaration of qualified variable-length array */ }
 	| direct_declarator '[' '*' ']'
+	{ /* TODO declaration of variable-length array */ }
 	| direct_declarator '[' ']'
+	{ /* TODO declaration of array of unknown size */ }
 	| direct_declarator '(' parameter_type_list ')'
+	{ /* TODO declaration of function with identifiers */ }
 	| direct_declarator '(' identifier_list ')'
+	{ /* TODO declaration of function with identifiers */ }
 	| direct_declarator '(' ')'
+	{ /* TODO declaration of function without parameters */ }
 	;
 
 pointer
