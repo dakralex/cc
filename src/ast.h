@@ -329,6 +329,40 @@ struct ast_declaration_specs {
 	};
 };
 
+enum ast_type_kind {
+	AST_TYPE_PRIMITIVE,
+};
+
+enum ast_ctype {
+	AST_CTYPE_UNKNOWN,
+
+	AST_CTYPE_VOID,
+	AST_CTYPE_CHAR,
+	AST_CTYPE_SHORT_INT,
+	AST_CTYPE_INT,
+	AST_CTYPE_LONG_INT,
+	AST_CTYPE_LONG_LONG_INT,
+	AST_CTYPE_FLOAT,
+	AST_CTYPE_DOUBLE,
+	AST_CTYPE_LONG_DOUBLE,
+	AST_CTYPE_BOOL,
+	AST_CTYPE_FLOAT_COMPLEX,
+	AST_CTYPE_DOUBLE_COMPLEX,
+	AST_CTYPE_LONG_DOUBLE_COMPLEX,
+};
+
+struct ast_type {
+	enum ast_type_kind			kind;
+	unsigned int				f_const : 1;
+	unsigned int				f_restrict : 1;
+	unsigned int				f_volatile : 1;
+	unsigned int				f_unsigned : 1;
+
+	union {
+		enum ast_ctype			ctype;
+	};
+};
+
 struct ast_declaration_specs *create_decl_specs();
 struct ast_declaration_specs *set_storage_class(struct ast_declaration_specs *decl_specs,
 						enum ast_storage_class storage_class);
@@ -338,5 +372,7 @@ struct ast_declaration_specs *add_type_qualifier(struct ast_declaration_specs *d
 						 enum ast_type_qualifier type_qualifier);
 struct ast_declaration_specs *add_func_specifier(struct ast_declaration_specs *decl_specs,
 						 enum ast_function_specifier func_specifier);
+
+struct ast_type *create_type_from_declspecs(struct ast_declaration_specs *decl_specs);
 
 #endif /* _AST_H */

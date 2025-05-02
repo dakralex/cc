@@ -419,3 +419,61 @@ struct ast_declaration_specs *add_func_specifier(struct ast_declaration_specs *d
 
 	return decl_specs;
 }
+
+struct ast_type *create_type_from_declspecs(struct ast_declaration_specs *decl_specs)
+{
+	struct ast_type *result;
+
+	result = (struct ast_type *) calloc(1, sizeof(struct ast_type));
+
+	result->kind = AST_TYPE_PRIMITIVE;
+	result->f_const = decl_specs->f_const;
+	result->f_restrict = decl_specs->f_restrict;
+	result->f_volatile = decl_specs->f_volatile;
+
+	/* TODO restrict only allowed for pointers */
+	/* TODO void is not allowed for primitive */
+	/* TODO check whether the combinations are valid */
+
+	/* assumes that 'char' = 'signed char' */
+	result->f_unsigned = decl_specs->f_unsigned;
+
+	if (decl_specs->f_char) {
+		result->ctype = AST_CTYPE_CHAR;
+	} else if (decl_specs->f_short) {
+		result->ctype = AST_CTYPE_SHORT_INT;
+	} else if (decl_specs->f_long_long) {
+		result->ctype = AST_CTYPE_LONG_LONG_INT;
+	} else if (decl_specs->f_long) {
+		result->ctype = AST_CTYPE_LONG_INT;
+	} else if (decl_specs->f_int | decl_specs->f_unsigned) {
+		result->ctype = AST_CTYPE_INT;
+	} else if (decl_specs->f_bool) {
+		result->ctype = AST_CTYPE_BOOL;
+	} else if (decl_specs->f_float) {
+		if (decl_specs->f_complex) {
+			result->ctype = AST_CTYPE_FLOAT_COMPLEX;
+		} else {
+			result->ctype = AST_CTYPE_FLOAT;
+		}
+	} else if (decl_specs->f_double) {
+		if (decl_specs->f_long) {
+			if (decl_specs->f_complex) {
+				result->ctype = AST_CTYPE_LONG_DOUBLE_COMPLEX;
+			} else {
+				result->ctype = AST_CTYPE_LONG_DOUBLE;
+			}
+		} else {
+			if (decl_specs->f_complex) {
+				result->ctype = AST_CTYPE_DOUBLE_COMPLEX;
+			} else {
+				result->ctype = AST_CTYPE_DOUBLE;
+			}
+		}
+	} else {
+		/* TODO Error handling */
+		result->ctype = AST_CTYPE_UNKNOWN;
+	}
+
+	return result;
+}

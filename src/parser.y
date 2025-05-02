@@ -28,6 +28,7 @@ void yyerror(const char *);
 	enum ast_unary_op_type		unary_op;
 	enum ast_assignment_type	asgmt_op;
 	struct ast_declaration_specs	*decl_specs;
+	struct ast_type			*type;
 	enum ast_storage_class		storclass;
 	enum ast_type_specifier		typespec;
 	enum ast_type_qualifier		typequal;
@@ -107,6 +108,7 @@ void yyerror(const char *);
 %nterm <decl_specs>	specifier_qualifier_list
 %nterm <typequal>	type_qualifier
 %nterm <funcspec>	function_specifier
+%nterm <type>		type_name
 %nterm <stmt>		statement
 %nterm <stmt>		compound_statement
 %nterm <stmt>		block_item_list
@@ -479,7 +481,9 @@ identifier_list
 
 type_name
 	: specifier_qualifier_list
+	{ $$ = create_type_from_declspecs($1); }
 	| specifier_qualifier_list abstract_declarator
+	{ $$ = create_type_from_declspecs($1 /* TODO abstract_declarator */); }
 	;
 
 abstract_declarator
