@@ -182,7 +182,7 @@ unary_operator
 cast_expression
 	: unary_expression { $$ = $1; }
 	| '(' type_name ')' cast_expression
-	{ /* TODO cast expression */ }
+	{ $$ = create_cast_expr($2, $4); }
 	;
 
 multiplicative_expression

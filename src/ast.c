@@ -156,6 +156,23 @@ struct ast_expression *create_call_expr(struct ast_expression *callable,
 	return result;
 }
 
+struct ast_expression *create_cast_expr(struct ast_type *type,
+					struct ast_expression *expr)
+{
+	struct ast_expression *result;
+
+	assert(type != NULL);
+	assert(expr != NULL);
+
+	result = __create_expr(AST_EXPR_CAST);
+	result->cast = (struct ast_cast_expression *) calloc(1, sizeof(struct ast_cast_expression));
+
+	result->cast->type = type;
+	result->cast->expr = expr;
+
+	return result;
+}
+
 struct ast_expression *create_cond_expr(struct ast_expression *cond,
 					struct ast_expression *texpr,
 					struct ast_expression *fexpr)

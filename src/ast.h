@@ -100,6 +100,11 @@ struct ast_call_expression {
 	struct ast_expression		*arg_head;
 };
 
+struct ast_cast_expression {
+	struct ast_type			*type;
+	struct ast_expression		*expr;
+};
+
 struct ast_conditional_expression {
 	struct ast_expression		*cond;
 	struct ast_expression		*texpr;
@@ -147,6 +152,7 @@ enum ast_expression_type {
 
 	/* Other expressions */
 	AST_EXPR_CALL,
+	AST_EXPR_CAST,
 	AST_EXPR_CONDITIONAL,
 	AST_EXPR_ASSIGNMENT,
 };
@@ -162,6 +168,7 @@ struct ast_expression {
 		struct ast_unary_operation		*unary_op;
 		struct ast_binary_operation		*binary_op;
 		struct ast_call_expression		*call;
+		struct ast_cast_expression		*cast;
 		struct ast_conditional_expression	*cond;
 		struct ast_assignment			*asgmt;
 	};
@@ -187,6 +194,8 @@ struct ast_expression *create_binary_expr(enum ast_binary_op_type kind,
 
 struct ast_expression *create_call_expr(struct ast_expression *callable,
 					struct ast_expression *arg_head);
+struct ast_expression *create_cast_expr(struct ast_type *type,
+					struct ast_expression *expr);
 struct ast_expression *create_cond_expr(struct ast_expression *cond,
 					struct ast_expression *texpr,
 					struct ast_expression *fexpr);
