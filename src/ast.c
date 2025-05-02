@@ -294,6 +294,25 @@ struct ast_statement *create_label_stmt(struct symtab *table,
 	return result;
 }
 
+struct ast_statement *create_case_stmt(struct ast_expression *expr,
+				       struct ast_statement *stmt)
+{
+	struct ast_statement *result;
+	enum ast_statement_type kind;
+
+	/* expr is NULL if it is a default case statement */
+	assert(stmt != NULL);
+
+	kind = expr == NULL ? AST_STMT_DEFAULT : AST_STMT_CASE;
+	result = __create_stmt(kind);
+	result->case_stmt = (struct ast_case_statement *) calloc(1, sizeof(struct ast_case_statement));
+
+	result->case_stmt->expr = expr;
+	result->case_stmt->stmt = stmt;
+
+	return result;
+}
+
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt)
 {
 	struct ast_statement *result;
@@ -325,6 +344,23 @@ struct ast_statement *create_if_stmt(struct ast_expression *cond,
 	result->if_stmt->cond = cond;
 	result->if_stmt->lbody = lbody;
 	result->if_stmt->rbody = rbody;
+
+	return result;
+}
+
+struct ast_statement *create_switch_stmt(struct ast_expression *expr,
+					 struct ast_statement *body)
+{
+	struct ast_statement *result;
+
+	assert(expr != NULL);
+	/* body may be NULL if there's no body */
+
+	result = __create_stmt(AST_STMT_SWITCH);
+	result->switch_stmt = (struct ast_switch_statement *) calloc(1, sizeof(struct ast_switch_statement));
+
+	result->switch_stmt->expr = expr;
+	result->switch_stmt->body = body;
 
 	return result;
 }

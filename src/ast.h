@@ -213,10 +213,20 @@ struct ast_label_statement {
 	struct ast_statement		*stmt;
 };
 
+struct ast_case_statement {
+	struct ast_expression		*expr;
+	struct ast_statement		*stmt;
+};
+
 struct ast_if_statement {
 	struct ast_expression		*cond;
 	struct ast_statement		*lbody;
 	struct ast_statement		*rbody;
+};
+
+struct ast_switch_statement {
+	struct ast_expression		*expr;
+	struct ast_statement		*body;
 };
 
 struct ast_while_statement {
@@ -241,12 +251,15 @@ enum ast_statement_type {
 
 	/* Labeled statements */
 	AST_STMT_LABEL,
+	AST_STMT_CASE,
+	AST_STMT_DEFAULT,
 
 	/* Compound statements */
 	AST_STMT_COMPOUND,
 
 	/* Selection statements */
 	AST_STMT_IF,
+	AST_STMT_SWITCH,
 
 	/* Iteration statements */
 	AST_STMT_WHILE,
@@ -267,7 +280,9 @@ struct ast_statement {
 		struct ast_expression		*expr;
 		struct ast_declaration		*decl;
 		struct ast_label_statement	*label_stmt;
+		struct ast_case_statement	*case_stmt;
 		struct ast_if_statement		*if_stmt;
+		struct ast_switch_statement	*switch_stmt;
 		struct ast_while_statement	*while_stmt;
 		struct ast_goto_statement	*goto_stmt;
 		struct ast_return_statement	*return_stmt;
@@ -281,10 +296,13 @@ struct ast_statement *create_decl_stmt(struct ast_declaration *decl);
 struct ast_statement *create_label_stmt(struct symtab *table,
 					char *identifier,
 					struct ast_statement *stmt);
+struct ast_statement *create_case_stmt(struct ast_expression *expr,
+				       struct ast_statement *stmt);
 struct ast_statement *create_compound_stmt(struct ast_statement *head_stmt);
 struct ast_statement *create_if_stmt(struct ast_expression *cond,
 				     struct ast_statement *lbody,
 				     struct ast_statement *rbody);
+struct ast_statement *create_switch_stmt(struct ast_expression *expr, struct ast_statement *body);
 struct ast_statement *create_while_stmt(enum ast_statement_type kind,
 					struct ast_expression *cond,
 					struct ast_statement *body);

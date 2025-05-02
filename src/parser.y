@@ -573,9 +573,9 @@ labeled_statement
 	: IDENTIFIER ':' statement
 	{ $$ = create_label_stmt(curr_table, $1, $3); }
 	| CASE constant_expression ':' statement
-	{ /* TODO case statement */ }
+	{ $$ = create_case_stmt($2, $4); }
 	| DEFAULT ':' statement
-	{ /* TODO default case statement */ }
+	{ $$ = create_case_stmt(NULL, $3); }
 	;
 
 compound_statement
@@ -604,6 +604,7 @@ selection_statement
 	| IF '(' expression ')' statement ELSE statement
 	{ $$ = create_if_stmt($3, $5, $7); }
 	| SWITCH '(' expression ')' statement
+	{ $$ = create_switch_stmt($3, $5); }
 	;
 
 iteration_statement
