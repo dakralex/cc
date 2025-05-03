@@ -11,6 +11,7 @@
 #include <string.h>
 
 #include "ast.h"
+#include "ast_printer.h"
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
@@ -667,10 +668,35 @@ void yyerror(const char *s)
 	printf("\n%*s\n%*s\n", column, "^", column, s);
 }
 
+char *rewrite_outfilename(char *infilename, char *extension)
+{
+	int i;
+	char *outfilename;
+	int outfilename_length;
+	int extension_length;
+	int infilename_length;
+
+	infilename_length = strlen(infilename);
+	extension_length = strlen(extension);
+
+	/* Assume infilename ends with .c */
+	outfilename_length = infilename_length + extension_length;
+
+	outfilename = (char *) calloc(outfilename_length + 1, sizeof(char));
+	strcpy(outfilename, infilename);
+	for (i = 0; i < extension_length; ++i) {
+		outfilename[outfilename_length - extension_length + i - 1] = extension[i];
+	}
+	outfilename[outfilename_length] = '\0';
+
+	return outfilename;
+}
+
 int main(int argc, char **argv)
 {
 	int i;
 	int ret;
+	FILE *file;
 	char *infilename = NULL;
 	char *outfilename = NULL;
 
@@ -720,5 +746,16 @@ int main(int argc, char **argv)
 	else
 		fprintf(stderr, "\nErrors detected.\n");
 
-	return ret;
+	if (ret != 0)
+		exit(ret);
+
+	/* Output graphviz dot file */
+	outfilename = rewrite_outfilename(infilename, "dot");
+	file = fopen(outfilename, "w");
+	print_ast(file, ast_tree);
+	ret = fclose(file);
+	if (!ret)
+		printf("Saved AST tree output to %s.\n", outfilename);
+
+	exit(ret);
 }
