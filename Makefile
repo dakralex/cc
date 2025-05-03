@@ -3,6 +3,7 @@ include Makefile.variables
 .PHONY: all
 all:
 	$(MAKE) -C src all
+	$(MAKE) -C examples all
 
 .PHONY: test
 test:
@@ -11,3 +12,4 @@ test:
 .PHONY: clean
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C examples clean

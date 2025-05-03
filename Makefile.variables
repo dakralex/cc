@@ -16,3 +16,7 @@ FLEX_DBG_FLAGS = -d
 BISON = bison
 BISON_FLAGS = -d -v
 BISON_DBG_FLAGS = --report=all --verbose -t -Wcounterexamples
+
+DOT = dot
+DOT_FLAGS = -Tpng
+DOT_OUTPUT_EXT = png
