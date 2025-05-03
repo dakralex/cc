@@ -1,0 +1,110 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+\usepackage{titling}
+\usepackage{geometry}
+\usepackage{lmodern}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocodex}
+\usepackage{siunitx}
+\usepackage{tabularx}
+\usepackage{exsheets}
+\usepackage{tasks}
+\usepackage{fancybox}
+\usepackage{datetime}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{wrapfig}
+\usepackage{svg}
+\usepackage[toc]{multitoc}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[all]{xy}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{csquotes}
+\usepackage{fancyvrb}
+\usepackage[
+backend=biber,
+style=alphabetic,
+sorting=ynt
+]{biblatex}
+
+\title{Assignment 1}
+\author{Daniel Kral}
+\date{\today}
+
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{.25\baselineskip}
+\setlength{\itemsep}{0pt}
+
+\geometry{left=1.5cm,right=1.75cm,vmargin=1.75cm,bindingoffset=0.5cm}
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titleformat{\subparagraph}[runin]{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\paragraph}{0pt}{3.25ex plus 1ex minus .2ex}{1em}
+\titlespacing*{\subparagraph}{\parindent}{3.25ex plus 1ex minus .2ex}{1em}
+
+\newdateformat{dddd}{\THEDAY{. }\monthname[\THEMONTH] \THEYEAR}
+
+\setstretch{1.2}
+
+\begin{document}
+
+\begin{center}
+\normalsize \textbf{\theauthor} \\
+\normalsize \textbf{11908284} \\
+\normalsize Faculty of Computer Science \\
+\normalsize Program Optimisations and Runtime Systems -- Semester 2025S \\
+\huge \textbf{\thetitle}
+\end{center}
+
+\section{Design decisions}
+
+The most design decisions centered around the grammar itself and the bottom-up parsing, which is
+done through the actions in the Bison grammar. I took some initial inspiration of the abstract
+syntax trees that are emitted from \verb|gcc| and \verb|clang|, but stuck mostly with designing it
+myself out of simplicity to closely design it along the C99 grammar.
+
+The simplest variant for most data structures was to combine similar expressions or statements in
+one structure and in general make them easily substitutable, so that they can easily be traversed
+without a lot of indirection.
+
+\section{Data structures}
+
+There are quite a lot of data structures that form the abstract syntax tree in my C parser
+implementation, which closely resembles the C99 grammar itself. The most important data structures
+are \verb|struct ast_expression| and \verb|struct ast_statement|, which both consist of a union of
+possible expression or statement types, a enumeration field \verb|kind| to separate between these
+types, and a \verb|struct list_node| to have a circular linked list over multiple expressions or
+statement to implement the expression comma operator and compound statements.
+
+The circular linked list structure \verb|struct list_node| is largely taken from the Linux kernel's
+own \verb|struct list_head| structure implementation to allow the creation of lists where two
+differently typed lists can use the same helper procedures and macros. The symbol table
+\verb|struct symtab| is implemented as a hash table with quadratic probing, which is quite
+over-engineered for the given task, since there will only be a handful of symbols present in a
+typical input program. It was more out of interest to implement it and if I would have had more
+time, I would also have implemented proper arena allocation and string interning to make the memory
+allocation of the AST more predictable.
+
+\end{document}
