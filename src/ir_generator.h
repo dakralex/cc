@@ -6,6 +6,9 @@
 #include "ast.h"
 #include "ir.h"
 
+struct ccir_value *emit_primitive_expr(struct ast_expression *expr,
+				       struct ccir_tuple *head);
+
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head);
 

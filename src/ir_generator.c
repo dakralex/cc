@@ -5,6 +5,57 @@
 #include "list.h"
 #include "ir_generator.h"
 
+struct ccir_value *__get_primitive_expr_value(struct ast_expression *expr)
+{
+	struct ccir_value *value;
+
+	assert(expr != NULL);
+
+	/* TODO get the correct type for integers, chars, and floats */
+	switch (expr->kind) {
+		case AST_EXPR_IDENTIFIER:
+			value = create_ir_symbol(expr->id->name);
+			break;
+		case AST_EXPR_INT_CONST:
+			value = create_ir_int_value(CCIR_TYPE_INT_WORD, 1,
+						    expr->int_cst->value);
+			break;
+		case AST_EXPR_CHAR_CONST:
+			value = create_ir_int_value(CCIR_TYPE_INT_BYTE, 1,
+						    expr->char_cst->value);
+			break;
+		case AST_EXPR_FLOAT_CONST:
+			value = create_ir_float_value(CCIR_TYPE_FLOAT_BIN32,
+						      expr->float_cst->value);
+			break;
+		case AST_EXPR_STR_LITERAL:
+		default:
+			/* TODO allocate string literals in data section */
+			assert(false);
+			break;
+	}
+
+	return value;
+}
+
+struct ccir_value *emit_primitive_expr(struct ast_expression *expr,
+				       struct ccir_tuple *head)
+{
+	struct ccir_tuple *tuple;
+	struct ccir_value *dest;
+	struct ccir_value *value;
+
+	assert(head != NULL);
+
+	value = __get_primitive_expr_value(expr);
+	dest = create_ir_temp();
+	tuple = create_ir_assign(CCIR_OP_NOP, dest, value, NULL);
+
+	append_ir_tuple(tuple, head);
+
+	return dest;
+}
+
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head)
 {
@@ -17,6 +68,7 @@ struct ccir_value *emit_expression(struct ast_expression *expr,
 		case AST_EXPR_CHAR_CONST:
 		case AST_EXPR_FLOAT_CONST:
 		case AST_EXPR_STR_LITERAL:
+			return emit_primitive_expr(expr, head);
 		case AST_EXPR_UNARY_OP:
 		case AST_EXPR_BINARY_OP:
 		case AST_EXPR_ASSIGNMENT:
