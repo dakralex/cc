@@ -13,6 +13,7 @@
 #include "ast.h"
 #include "ast_printer.h"
 #include "ir_generator.h"
+#include "ir_printer.h"
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
@@ -759,7 +760,14 @@ int main(int argc, char **argv)
 	if (!ret)
 		printf("Saved AST tree output to %s.\n", outfilename);
 
+	/* Output CCIR internal representation listing as file */
+	outfilename = rewrite_outfilename(infilename, "ccir");
+	file = fopen(outfilename, "w");
 	ir_head = emit_ir_from_ast(ast_tree);
+	print_ir_listing(file, ir_head);
+	ret = fclose(file);
+	if (!ret)
+		printf("Saved IR representation to %s.\n", outfilename);
 
 	exit(ret);
 }
