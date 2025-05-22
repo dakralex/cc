@@ -12,6 +12,7 @@
 
 #include "ast.h"
 #include "ast_printer.h"
+#include "ir_generator.h"
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
@@ -694,6 +695,7 @@ char *rewrite_outfilename(char *infilename, char *extension)
 
 int main(int argc, char **argv)
 {
+	struct ccir_tuple *ir_head;
 	int i;
 	int ret;
 	FILE *file;
@@ -756,6 +758,8 @@ int main(int argc, char **argv)
 	ret = fclose(file);
 	if (!ret)
 		printf("Saved AST tree output to %s.\n", outfilename);
+
+	ir_head = emit_ir_from_ast(ast_tree);
 
 	exit(ret);
 }
