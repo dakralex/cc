@@ -56,6 +56,85 @@ struct ccir_value *emit_primitive_expr(struct ast_expression *expr,
 	return dest;
 }
 
+struct ccir_value *__emit_inc_dec_expr(struct ast_expression *expr,
+				       int value, bool treat_as_post,
+				       struct ccir_tuple *head)
+{
+	struct ccir_value *summand;
+	struct ccir_value *temp2;
+	struct ccir_value *temp1;
+	struct ccir_value *source;
+
+	assert(expr != NULL);
+	assert(head != NULL);
+
+	/* FIXME This should already be done in a semantic checker */
+	assert(expr->kind == AST_EXPR_IDENTIFIER);
+
+	/* FIXME Could be emit_primitive_expression, no? */
+	temp1 = emit_expression(expr, head);
+
+	/* FIXME Maybe a little hacky to get it from the stack... */
+	/* FIXME Does result in a segfault in __print_ir_assign(...) */
+	source = get_ir_source(list_next_entry(head, tuple_list));
+	source = create_ir_symbol(source->strval);
+
+	/* We need an extra copy for post-inc/decrement expressions */
+	if (treat_as_post)
+		temp2 = create_ir_temp();
+	else
+		temp2 = temp1;
+
+	summand = create_ir_int_value(source->type, source->f_unsigned, value);
+
+	append_ir_tuple(create_ir_assign(CCIR_OP_ADD, temp2, temp1, summand), head);
+	append_ir_tuple(create_ir_assign(CCIR_OP_NOP, source, temp2, NULL), head);
+
+	/* Pre returns the new value, Post returns the old value */
+	return temp1;
+}
+
+struct ccir_value *emit_unary_op(struct ast_unary_operation *unary_op,
+				 struct ccir_tuple *head)
+{
+	struct ccir_value *temp;
+	struct ccir_value *dest;
+	enum ccir_assign_op assign_op;
+
+	assert(unary_op != NULL);
+	assert(head != NULL);
+
+	switch (unary_op->kind) {
+		case AST_UNARY_PARENTHESIS:
+		case AST_UNARY_NUM_PLUS:	assign_op = CCIR_OP_NOP; break;
+		case AST_UNARY_NUM_NEGATION:	assign_op = CCIR_OP_NEG; break;
+		case AST_UNARY_PRE_DECREMENT:
+			return __emit_inc_dec_expr(unary_op->expr, -1, false, head);
+		case AST_UNARY_PRE_INCREMENT:
+			return __emit_inc_dec_expr(unary_op->expr, 1, false, head);
+		case AST_UNARY_POST_DECREMENT:
+			return __emit_inc_dec_expr(unary_op->expr, -1, true, head);
+		case AST_UNARY_POST_INCREMENT:
+			return __emit_inc_dec_expr(unary_op->expr, 1, true, head);
+		case AST_UNARY_BIT_NEGATION: /* TODO One's complement */
+		case AST_UNARY_LOGICAL_NEGATION:
+		case AST_UNARY_ADDRESS:
+		case AST_UNARY_INDIRECTION:
+		case AST_UNARY_SIZEOF_EXPR:
+		default:
+			/* TODO Unimplemented unary operators */
+			assert(false);
+	}
+
+	dest = create_ir_temp();
+
+	temp = emit_expression(unary_op->expr, head);
+
+	append_ir_tuple(create_ir_assign(assign_op, dest, temp, NULL), head);
+
+	return dest;
+}
+
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head)
 {
@@ -70,6 +149,7 @@ struct ccir_value *emit_expression(struct ast_expression *expr,
 		case AST_EXPR_STR_LITERAL:
 			return emit_primitive_expr(expr, head);
 		case AST_EXPR_UNARY_OP:
+			return emit_unary_op(expr->unary_op, head);
 		case AST_EXPR_BINARY_OP:
 		case AST_EXPR_ASSIGNMENT:
 		case AST_EXPR_CALL:
