@@ -12,6 +12,8 @@ struct ccir_value *emit_unary_op(struct ast_unary_operation *unary_op,
 				 struct ccir_tuple *head);
 struct ccir_value *emit_binary_op(struct ast_binary_operation *binary_op,
 				  struct ccir_tuple *head);
+struct ccir_value *emit_assignment(struct ast_assignment *asgmt,
+				   struct ccir_tuple *head);
 
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head);

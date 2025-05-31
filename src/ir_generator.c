@@ -186,6 +186,58 @@ struct ccir_value *emit_binary_op(struct ast_binary_operation *binary_op,
 	return dest;
 }
 
+struct ccir_value *emit_assignment(struct ast_assignment *asgmt,
+				   struct ccir_tuple *head)
+{
+	struct ccir_value *temp;
+	struct ccir_value *value;
+	struct ccir_value *dest;
+	enum ccir_assign_op assign_op;
+
+	assert(asgmt != NULL);
+	assert(head != NULL);
+
+	switch (asgmt->kind) {
+		case AST_ASSIGN:		assign_op = CCIR_OP_NOP; break;
+		case AST_ASSIGN_ADD:		assign_op = CCIR_OP_ADD; break;
+		case AST_ASSIGN_SUB:		assign_op = CCIR_OP_SUB; break;
+		case AST_ASSIGN_MUL:		assign_op = CCIR_OP_MUL; break;
+		case AST_ASSIGN_DIV:		assign_op = CCIR_OP_DIV; break;
+		case AST_ASSIGN_MOD:		assign_op = CCIR_OP_REM; break;
+		case AST_ASSIGN_BIT_AND:	assign_op = CCIR_OP_AND; break;
+		case AST_ASSIGN_BIT_OR:		assign_op = CCIR_OP_OR; break;
+		case AST_ASSIGN_BIT_XOR:	assign_op = CCIR_OP_XOR; break;
+		case AST_ASSIGN_BIT_SHL:	assign_op = CCIR_OP_LSHL; break;
+		/* TODO use CCIR_OP_LSHR if integer is unsigned? */
+		case AST_ASSIGN_BIT_SHR:	assign_op = CCIR_OP_ASHR; break;
+		default:
+			/* TODO Error handling */
+			assert(false);
+	}
+
+	/* FIXME This should already be done in a semantic checker */
+	assert(asgmt->lhs->kind == AST_EXPR_IDENTIFIER);
+
+	/* FIXME This should be abstracted out from here */
+	dest = create_ir_symbol(asgmt->lhs->id->name);
+
+	if (asgmt->kind == AST_ASSIGN) {
+		/* simply assign the value without an operation... */
+		value = emit_expression(asgmt->rhs, head);
+	} else {
+		/* ...else this self-modifies and executes an operation */
+		/* FIXME Could be emit_primitive_expression, no? */
+		temp = emit_expression(asgmt->lhs, head);
+		value = emit_expression(asgmt->rhs, head);
+
+		append_ir_tuple(create_ir_assign(assign_op, temp, temp, value), head);
+	}
+
+	append_ir_tuple(create_ir_assign(CCIR_OP_NOP, dest, value, NULL), head);
+
+	return dest;
+}
+
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head)
 {
@@ -204,11 +256,12 @@ struct ccir_value *emit_expression(struct ast_expression *expr,
 		case AST_EXPR_BINARY_OP:
 			return emit_binary_op(expr->binary_op, head);
 		case AST_EXPR_ASSIGNMENT:
+			return emit_assignment(expr->asgmt, head);
 		case AST_EXPR_CALL:
 		case AST_EXPR_CAST:
 		case AST_EXPR_CONDITIONAL:
 		default:
-			/* TODO Unimplemented expressions */
+			/* TODO Unimplemented call, cast, conditional expr */
 			assert(false);
 			return NULL;
 	}
