@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "list.h"
+#include "ast_helpers.h"
 #include "ir_generator.h"
 
 struct ccir_value *__get_primitive_expr_value(struct ast_expression *expr)
@@ -135,6 +136,56 @@ struct ccir_value *emit_unary_op(struct ast_unary_operation *unary_op,
 	return dest;
 }
 
+struct ccir_value *emit_binary_op(struct ast_binary_operation *binary_op,
+				  struct ccir_tuple *head)
+{
+	struct ccir_value *rhs;
+	struct ccir_value *lhs;
+	struct ccir_value *dest;
+	enum ccir_assign_op assign_op;
+
+	assert(binary_op != NULL);
+	assert(head != NULL);
+
+	switch (binary_op->kind) {
+		case AST_BINARY_MUL:		assign_op = CCIR_OP_MUL; break;
+		case AST_BINARY_DIV:		assign_op = CCIR_OP_DIV; break;
+		case AST_BINARY_MOD:		assign_op = CCIR_OP_REM; break;
+		case AST_BINARY_ADD:		assign_op = CCIR_OP_ADD; break;
+		case AST_BINARY_SUB:		assign_op = CCIR_OP_SUB; break;
+		case AST_BINARY_BIT_SHL:	assign_op = CCIR_OP_LSHL; break;
+		/* TODO should do CCIR_OP_LSHR for unsigned integers? */
+		case AST_BINARY_BIT_SHR:	assign_op = CCIR_OP_ASHR; break;
+		case AST_BINARY_BIT_AND:	assign_op = CCIR_OP_AND; break;
+		case AST_BINARY_BIT_XOR:	assign_op = CCIR_OP_XOR; break;
+		case AST_BINARY_BIT_OR:		assign_op = CCIR_OP_OR; break;
+		case AST_BINARY_LESS:		assign_op = CCIR_CMP_LT; break;
+		case AST_BINARY_LESS_EQUAL:	assign_op = CCIR_CMP_LE; break;
+		case AST_BINARY_GREATER:	assign_op = CCIR_CMP_GT; break;
+		case AST_BINARY_GREATER_EQUAL:	assign_op = CCIR_CMP_GE; break;
+		case AST_BINARY_EQUAL:		assign_op = CCIR_CMP_EQ; break;
+		case AST_BINARY_NOT_EQUAL:	assign_op = CCIR_CMP_NE; break;
+		case AST_BINARY_LOGICAL_AND:	assign_op = CCIR_CMP_LAND; break;
+		case AST_BINARY_LOGICAL_OR:	assign_op = CCIR_CMP_LOR; break;
+		default:
+			/* TODO Error handling */
+			assert(false);
+	}
+
+	dest = create_ir_temp();
+
+	lhs = emit_expression(binary_op->lexpr, head);
+
+	if (is_constant_expr(binary_op->rexpr))
+		rhs = __get_primitive_expr_value(binary_op->rexpr);
+	else
+		rhs = emit_expression(binary_op->rexpr, head);
+
+	append_ir_tuple(create_ir_assign(assign_op, dest, lhs, rhs), head);
+
+	return dest;
+}
+
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head)
 {
@@ -151,6 +202,7 @@ struct ccir_value *emit_expression(struct ast_expression *expr,
 		case AST_EXPR_UNARY_OP:
 			return emit_unary_op(expr->unary_op, head);
 		case AST_EXPR_BINARY_OP:
+			return emit_binary_op(expr->binary_op, head);
 		case AST_EXPR_ASSIGNMENT:
 		case AST_EXPR_CALL:
 		case AST_EXPR_CAST:
