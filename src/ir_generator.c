@@ -292,6 +292,22 @@ void emit_goto_stmt(struct ast_goto_statement *goto_stmt,
 	append_ir_tuple(create_ir_goto(dest_label_value), head);
 }
 
+void emit_return_stmt(struct ast_return_statement *return_stmt,
+		      struct ccir_tuple *head)
+{
+	struct ccir_value *value;
+
+	assert(return_stmt != NULL);
+	assert(head != NULL);
+
+	if (return_stmt->expr)
+		value = emit_expression(return_stmt->expr, head);
+	else
+		value = NULL;
+
+	append_ir_tuple(create_ir_return(value), head);
+}
+
 void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 {
 	struct ast_statement *curr_stmt;
@@ -341,7 +357,7 @@ void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 			/* TODO Handle break statements */
 			break;
 		case AST_STMT_RETURN:
-			/* TODO Handle return statements */
+			emit_return_stmt(stmt->return_stmt, head);
 			break;
 	}
 }

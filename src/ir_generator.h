@@ -22,6 +22,8 @@ void emit_label_stmt(struct ast_label_statement *label_stmt,
 		     struct ccir_tuple *head);
 void emit_goto_stmt(struct ast_goto_statement *goto_stmt,
 		    struct ccir_tuple *head);
+void emit_return_stmt(struct ast_return_statement *return_stmt,
+		      struct ccir_tuple *head);
 
 void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head);
 
