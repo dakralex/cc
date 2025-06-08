@@ -267,6 +267,31 @@ struct ccir_value *emit_expression(struct ast_expression *expr,
 	}
 }
 
+void emit_label_stmt(struct ast_label_statement *label_stmt,
+		     struct ccir_tuple *head)
+{
+	assert(label_stmt != NULL);
+	assert(head != NULL);
+
+	append_ir_tuple(create_ir_label(label_stmt->id->name), head);
+	emit_statement(label_stmt->stmt, head);
+}
+
+void emit_goto_stmt(struct ast_goto_statement *goto_stmt,
+		    struct ccir_tuple *head)
+{
+	struct ccir_label *dest_label_value;
+	struct ccir_tuple *dest_label;
+
+	assert(goto_stmt != NULL);
+	assert(head != NULL);
+
+	dest_label = create_ir_label(goto_stmt->id->name);
+	dest_label_value = get_ir_label(dest_label);
+
+	append_ir_tuple(create_ir_goto(dest_label_value), head);
+}
+
 void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 {
 	struct ast_statement *curr_stmt;
@@ -279,7 +304,7 @@ void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 			/* TODO Handle declaration statements */
 			break;
 		case AST_STMT_LABEL:
-			/* TODO Handle label statements */
+			emit_label_stmt(stmt->label_stmt, head);
 			break;
 		case AST_STMT_CASE:
 		case AST_STMT_DEFAULT:
@@ -307,7 +332,7 @@ void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 			/* TODO Handle for statements */
 			break;
 		case AST_STMT_GOTO:
-			/* TODO Handle goto statements */
+			emit_goto_stmt(stmt->goto_stmt, head);
 			break;
 		case AST_STMT_CONTINUE:
 			/* TODO Handle continue statements */

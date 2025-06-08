@@ -18,6 +18,11 @@ struct ccir_value *emit_assignment(struct ast_assignment *asgmt,
 struct ccir_value *emit_expression(struct ast_expression *expr,
 				   struct ccir_tuple *head);
 
+void emit_label_stmt(struct ast_label_statement *label_stmt,
+		     struct ccir_tuple *head);
+void emit_goto_stmt(struct ast_goto_statement *goto_stmt,
+		    struct ccir_tuple *head);
+
 void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head);
 
 struct ccir_tuple *emit_ir_from_ast(struct ast_declaration *ast_tree);
