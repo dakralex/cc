@@ -5,6 +5,11 @@
 
 #include "ast.h"
 
+static inline bool is_binary_op(struct ast_expression *expr)
+{
+	return expr->kind == AST_EXPR_BINARY_OP;
+}
+
 static inline bool is_constant_expr(struct ast_expression *expr)
 {
 	switch (expr->kind) {

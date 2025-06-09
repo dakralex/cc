@@ -20,6 +20,7 @@ struct ccir_value *emit_expression(struct ast_expression *expr,
 
 void emit_label_stmt(struct ast_label_statement *label_stmt,
 		     struct ccir_tuple *head);
+void emit_if_stmt(struct ast_if_statement *if_stmt, struct ccir_tuple *head);
 void emit_goto_stmt(struct ast_goto_statement *goto_stmt,
 		    struct ccir_tuple *head);
 void emit_return_stmt(struct ast_return_statement *return_stmt,

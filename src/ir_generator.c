@@ -277,6 +277,50 @@ void emit_label_stmt(struct ast_label_statement *label_stmt,
 	emit_statement(label_stmt->stmt, head);
 }
 
+void emit_if_stmt(struct ast_if_statement *if_stmt, struct ccir_tuple *head)
+{
+	struct ccir_label *after_label_value;
+	struct ccir_label *else_label_value;
+	struct ccir_label *then_label_value;
+	struct ccir_tuple *after_label;
+	struct ccir_tuple *else_label;
+	struct ccir_tuple *then_label;
+	struct ccir_value *cond;
+
+	assert(if_stmt != NULL);
+	assert(head != NULL);
+
+	/* TODO allow more complex comparisons in if conditions */
+	assert(is_binary_op(if_stmt->cond));
+
+	cond = emit_expression(if_stmt->cond, head);
+
+	then_label = create_ir_label(NULL);
+	else_label = create_ir_label(NULL);
+	then_label_value = get_ir_label(then_label);
+	else_label_value = get_ir_label(else_label);
+	append_ir_tuple(create_ir_branch(cond, then_label_value, else_label_value), head);
+
+	if (if_stmt->rbody) {
+		after_label = create_ir_label(NULL);
+		after_label_value = get_ir_label(after_label);
+	}
+
+	append_ir_tuple(then_label, head);
+	if (if_stmt->lbody) {
+		emit_statement(if_stmt->lbody, head);
+
+		if (if_stmt->rbody)
+			append_ir_tuple(create_ir_goto(after_label_value), head);
+	}
+
+	append_ir_tuple(else_label, head);
+	if (if_stmt->rbody) {
+		emit_statement(if_stmt->rbody, head);
+		append_ir_tuple(after_label, head);
+	}
+}
+
 void emit_goto_stmt(struct ast_goto_statement *goto_stmt,
 		    struct ccir_tuple *head)
 {
@@ -335,7 +379,7 @@ void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 			}
 			break;
 		case AST_STMT_IF:
-			/* TODO Handle if statements */
+			emit_if_stmt(stmt->if_stmt, head);
 			break;
 		case AST_STMT_SWITCH:
 			/* TODO Unimplemented switch statement */
