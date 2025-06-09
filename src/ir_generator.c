@@ -388,25 +388,131 @@ void __emit_statement(struct ast_statement *stmt,
 			/* TODO Unimplemented switch statement */
 			break;
 		case AST_STMT_WHILE:
+			emit_while_stmt(stmt->while_stmt, false, head);
+			break;
 		case AST_STMT_DO_WHILE:
-			/* TODO Handle while statements */
+			emit_while_stmt(stmt->while_stmt, true, head);
 			break;
 		case AST_STMT_FOR:
-			/* TODO Handle for statements */
+			emit_for_stmt(stmt->for_stmt, head);
 			break;
 		case AST_STMT_GOTO:
 			emit_goto_stmt(stmt->goto_stmt, head);
 			break;
 		case AST_STMT_CONTINUE:
-			/* TODO Handle continue statements */
+			/* check whether statement is inside a loop */
+			assert(continue_label != NULL);
+
+			append_ir_tuple(create_ir_goto(continue_label), head);
 			break;
 		case AST_STMT_BREAK:
-			/* TODO Handle break statements */
+			/* check whether statement is inside a loop */
+			assert(break_label != NULL);
+
+			append_ir_tuple(create_ir_goto(break_label), head);
 			break;
 		case AST_STMT_RETURN:
 			emit_return_stmt(stmt->return_stmt, head);
 			break;
 	}
+}
+
+void __emit_loop_cond(struct ast_expression *cond_expr,
+		      struct ccir_tuple *body_label,
+		      struct ccir_tuple *cond_label,
+		      struct ccir_tuple *end_label,
+		      struct ccir_tuple *head)
+{
+	struct ccir_label *end_label_value;
+	struct ccir_label *body_label_value;
+	struct ccir_value *cond;
+
+	append_ir_tuple(cond_label, head);
+	cond = emit_expression(cond_expr, head);
+	body_label_value = get_ir_label(body_label);
+	end_label_value = get_ir_label(end_label);
+	append_ir_tuple(create_ir_branch(cond, body_label_value, end_label_value), head);
+}
+
+void __emit_loop_body(struct ast_statement *stmt,
+		      struct ccir_tuple *body_label,
+		      struct ccir_tuple *continue_label,
+		      struct ccir_tuple *break_label,
+		      struct ccir_tuple *head)
+{
+	struct ccir_label *break_label_value;
+	struct ccir_label *continue_label_value;
+
+	append_ir_tuple(body_label, head);
+
+	continue_label_value = get_ir_label(continue_label);
+
+	if (stmt) {
+		break_label_value = get_ir_label(break_label);
+		__emit_statement(stmt, continue_label_value, break_label_value, head);
+	}
+
+	append_ir_tuple(create_ir_goto(continue_label_value), head);
+}
+
+void emit_while_stmt(struct ast_while_statement *while_stmt,
+		     bool treat_as_post, struct ccir_tuple *head)
+{
+	struct ccir_tuple *end_label;
+	struct ccir_tuple *body_label;
+	struct ccir_tuple *cond_label;
+
+	assert(while_stmt != NULL);
+	assert(head != NULL);
+
+	/* TODO allow more complex comparisons in while conditions */
+	assert(is_binary_op(while_stmt->cond));
+
+	cond_label = create_ir_label(NULL);
+	body_label = create_ir_label(NULL);
+	end_label = create_ir_label(NULL);
+
+	if (treat_as_post) {
+		__emit_loop_body(while_stmt->body, body_label, cond_label, end_label, head);
+		__emit_loop_cond(while_stmt->cond, body_label, cond_label, end_label, head);
+	} else {
+		__emit_loop_cond(while_stmt->cond, body_label, cond_label, end_label, head);
+		__emit_loop_body(while_stmt->body, body_label, cond_label, end_label, head);
+	}
+
+	append_ir_tuple(end_label, head);
+}
+
+void emit_for_stmt(struct ast_for_statement *for_stmt, struct ccir_tuple *head)
+{
+	struct ccir_label *cond_label_value;
+	struct ccir_tuple *end_label;
+	struct ccir_tuple *advance_label;
+	struct ccir_tuple *body_label;
+	struct ccir_tuple *cond_label;
+
+	assert(for_stmt != NULL);
+	assert(head != NULL);
+
+	/* TODO allow more complex comparisons in for conditions */
+	assert(is_binary_op(for_stmt->cond));
+
+	cond_label = create_ir_label(NULL);
+	body_label = create_ir_label(NULL);
+	advance_label = create_ir_label(NULL);
+	end_label = create_ir_label(NULL);
+
+	emit_statement(for_stmt->init, head);
+
+	__emit_loop_cond(for_stmt->cond, body_label, cond_label, end_label, head);
+	__emit_loop_body(for_stmt->body, body_label, advance_label, end_label, head);
+
+	append_ir_tuple(advance_label, head);
+	emit_expression(for_stmt->advance, head);
+	cond_label_value = get_ir_label(cond_label);
+	append_ir_tuple(create_ir_goto(cond_label_value), head);
+
+	append_ir_tuple(end_label, head);
 }
 
 void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
