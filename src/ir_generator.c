@@ -352,7 +352,10 @@ void emit_return_stmt(struct ast_return_statement *return_stmt,
 	append_ir_tuple(create_ir_return(value), head);
 }
 
-void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
+void __emit_statement(struct ast_statement *stmt,
+		      struct ccir_label *continue_label,
+		      struct ccir_label *break_label,
+		      struct ccir_tuple *head)
 {
 	struct ast_statement *curr_stmt;
 
@@ -374,7 +377,7 @@ void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 		case AST_STMT_COMPOUND:
 			list_for_each_entry(curr_stmt, &stmt->stmt_list, stmt_list) {
 				if (curr_stmt->kind != AST_STMT_DECLARATION) {
-					emit_statement(curr_stmt, head);
+					__emit_statement(curr_stmt, continue_label, break_label, head);
 				}
 			}
 			break;
@@ -404,6 +407,11 @@ void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
 			emit_return_stmt(stmt->return_stmt, head);
 			break;
 	}
+}
+
+void emit_statement(struct ast_statement *stmt, struct ccir_tuple *head)
+{
+	__emit_statement(stmt, NULL, NULL, head);
 }
 
 struct ccir_tuple *emit_ir_from_ast(struct ast_declaration *ast_tree)
