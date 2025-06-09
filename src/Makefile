@@ -3,7 +3,8 @@ include ../Makefile.variables
 SRC = ast.c ast_printer.c symtab.c scanner.c parser.tab.c \
       ir.c ir_generator.c ir_printer.c \
       targets/riscv/insn.c \
-      targets/riscv/insn_selector.c
+      targets/riscv/insn_selector.c \
+      targets/riscv/asm_printer.c
 
 .PHONY: all
 all: $(EXECUTABLE)

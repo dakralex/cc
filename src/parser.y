@@ -14,6 +14,8 @@
 #include "ast_printer.h"
 #include "ir_generator.h"
 #include "ir_printer.h"
+#include "targets/riscv/insn_selector.h"
+#include "targets/riscv/asm_printer.h"
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
@@ -696,6 +698,7 @@ char *rewrite_outfilename(char *infilename, char *extension)
 
 int main(int argc, char **argv)
 {
+	struct asm_statement *asm_head;
 	struct ccir_tuple *ir_head;
 	int i;
 	int ret;
@@ -768,6 +771,15 @@ int main(int argc, char **argv)
 	ret = fclose(file);
 	if (!ret)
 		printf("Saved IR representation to %s.\n", outfilename);
+
+	/* Output unallocated RV32IM assembly listing as file */
+	outfilename = rewrite_outfilename(infilename, "unallocated.s");
+	file = fopen(outfilename, "w");
+	asm_head = emit_asm_from_ir(ir_head);
+	print_asm_listing(file, asm_head);
+	ret = fclose(file);
+	if (!ret)
+		printf("Saved unallocated RV32IM assembly to %s.\n", outfilename);
 
 	exit(ret);
 }

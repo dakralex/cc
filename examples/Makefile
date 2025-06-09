@@ -16,4 +16,4 @@ $(examples):
 
 .PHONY: clean
 clean:
-	rm -f $(examples) *.ccir *.dot *.png *.jpg
+	rm -f $(examples) *.s *.ccir *.dot *.png *.jpg
