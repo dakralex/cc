@@ -1,6 +1,6 @@
 include ../Makefile.variables
 
-examples = test_IR_cntrl test_IR_expr factorial gcd
+examples = test_IR_cntrl test_IR_expr factorial
 
 
 .PHONY: all

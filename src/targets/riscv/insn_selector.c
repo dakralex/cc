@@ -6,6 +6,11 @@
 #include "insn_selector.h"
 #include "list.h"
 
+struct ccir_tuple *peek_next_tuple(struct ccir_tuple *tuple)
+{
+	return list_next_entry(tuple, tuple_list);
+}
+
 void __emit_load_store_asm_stmt(struct ccir_assign *asgmt_tpl,
 				struct asm_statement *head)
 {
@@ -168,6 +173,97 @@ void emit_asm_goto(struct ccir_goto *goto_tpl, struct asm_statement *head)
 	append_asm_stmt(create_asm_instruction(INSN_J_SYM, dest, NULL, NULL, 0), head);
 }
 
+void swap_asm_operators(struct asm_operator **op_a, struct asm_operator **op_b)
+{
+	struct asm_operator *op_tmp;
+
+	op_tmp = *op_a;
+	*op_a = *op_b;
+	*op_b = op_tmp;
+}
+
+void emit_asm_branch(struct ccir_tuple *tuple, struct asm_statement *head)
+{
+	struct asm_operator *source2;
+	struct asm_operator *source1;
+	struct asm_operator *else_dest;
+	struct asm_operator *then_dest;
+	enum asm_instruction_opcode opcode;
+	struct ccir_tuple *cmp_tpl;
+	struct ccir_branch *branch_tpl;
+
+	/* tuple MUST be CCIR_BRANCH, but we need access to other tuples */
+	assert(tuple->kind == CCIR_BRANCH);
+	assert(tuple->branch_tpl->cond->type == CCIR_TYPE_TEMP);
+
+	branch_tpl = tuple->branch_tpl;
+
+	cmp_tpl = tuple;
+	/* FIXME Possible infinite loop */
+	do {
+		cmp_tpl = peek_next_tuple(cmp_tpl);
+	} while (cmp_tpl->kind != CCIR_ASSIGN
+		|| cmp_tpl->asgmt_tpl->dest->type != CCIR_TYPE_TEMP
+		|| cmp_tpl->asgmt_tpl->dest->intval != branch_tpl->cond->intval);
+
+	cmp_tpl = steal_ir_tuple(cmp_tpl);
+
+	then_dest = create_asm_label_op(branch_tpl->then_label->name);
+	else_dest = create_asm_label_op(branch_tpl->else_label->name);
+
+	/* In the following, we generate already inverted comparisons... */
+
+	/* TODO Handle zero value in operators */
+	source1 = create_asm_temp_op(cmp_tpl->asgmt_tpl->op1->intval);
+	source2 = create_asm_temp_op(cmp_tpl->asgmt_tpl->op2->intval);
+
+	/* TODO Handle unsigned integer comparisons */
+	switch (cmp_tpl->asgmt_tpl->opcode) {
+		/* Logical operations */
+		case CCIR_CMP_LAND:
+		case CCIR_CMP_LOR:
+			/* TODO Handle more complex comparators */
+			assert(false);
+			break;
+
+		/* Equality comparators */
+		case CCIR_CMP_EQ:
+			/* !(a == b) -> a != b */
+			opcode = INSN_BNE;
+			break;
+		case CCIR_CMP_NE:
+			/* !(a != b) -> a == b */
+			opcode = INSN_BEQ;
+			break;
+
+		/* Relatational comparators */
+		case CCIR_CMP_GE:
+			/* !(a >= b) -> a < b */
+			opcode = INSN_BLT;
+			break;
+		case CCIR_CMP_LE:
+			/* !(a <= b) -> b < a */
+			opcode = INSN_BLT;
+			swap_asm_operators(&source1, &source2);
+			break;
+		case CCIR_CMP_GT:
+			/* !(a > b) -> b >= a */
+			opcode = INSN_BGE;
+			swap_asm_operators(&source1, &source2);
+			break;
+		case CCIR_CMP_LT:
+			/* !(a < b) -> a >= b */
+			opcode = INSN_BGE;
+			break;
+		default:
+			/* Assignment operator is not a comparator */
+			assert(false);
+	}
+
+	append_asm_stmt(create_asm_instruction(INSN_J_SYM, then_dest, NULL, NULL, 0), head);
+	append_asm_stmt(create_asm_instruction(opcode, else_dest, source1, source2, 0), head);
+}
+
 void emit_asm_statement(struct ccir_tuple *tuple, struct asm_statement *head)
 {
 	switch (tuple->kind) {
@@ -183,7 +279,8 @@ void emit_asm_statement(struct ccir_tuple *tuple, struct asm_statement *head)
 			emit_asm_goto(tuple->goto_tpl, head);
 			break;
 		case CCIR_BRANCH:
-			/* TODO Handle branch tuples */
+			/* Branches should best be generated with comparison... */
+			emit_asm_branch(tuple, head);
 			break;
 		case CCIR_RETURN:
 			/* TODO Handle return tuples */
