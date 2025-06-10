@@ -154,6 +154,20 @@ void emit_asm_assign(struct ccir_assign *asgmt_tpl, struct asm_statement *head)
 	}
 }
 
+void emit_asm_label(struct ccir_label *label_tpl, struct asm_statement *head)
+{
+	append_asm_stmt(create_asm_label(label_tpl->name), head);
+}
+
+void emit_asm_goto(struct ccir_goto *goto_tpl, struct asm_statement *head)
+{
+	struct asm_operator *dest;
+
+	dest = create_asm_label_op(goto_tpl->dest->name);
+
+	append_asm_stmt(create_asm_instruction(INSN_J_SYM, dest, NULL, NULL, 0), head);
+}
+
 void emit_asm_statement(struct ccir_tuple *tuple, struct asm_statement *head)
 {
 	switch (tuple->kind) {
@@ -163,10 +177,10 @@ void emit_asm_statement(struct ccir_tuple *tuple, struct asm_statement *head)
 			emit_asm_assign(tuple->asgmt_tpl, head);
 			break;
 		case CCIR_LABEL:
-			/* TODO Handle label tuples */
+			emit_asm_label(tuple->label_tpl, head);
 			break;
 		case CCIR_GOTO:
-			/* TODO Handle goto tuples */
+			emit_asm_goto(tuple->goto_tpl, head);
 			break;
 		case CCIR_BRANCH:
 			/* TODO Handle branch tuples */
