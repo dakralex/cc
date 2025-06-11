@@ -264,6 +264,65 @@ void emit_asm_branch(struct ccir_tuple *tuple, struct asm_statement *head)
 	append_asm_stmt(create_asm_instruction(opcode, else_dest, source1, source2, 0), head);
 }
 
+void __place_return_register_in_last_stmt(struct ccir_tuple *tuple, struct asm_statement *head)
+{
+	long long immediate;
+	struct asm_operator *source1;
+	struct asm_operator *dest;
+	enum asm_instruction_opcode opcode;
+	struct ccir_tuple *return_value_tpl;
+	struct ccir_return *return_tpl;
+
+	return_tpl = tuple->return_tpl;
+
+	return_value_tpl = tuple;
+	/* FIXME Possible infinite loop */
+	do {
+		return_value_tpl = peek_next_tuple(return_value_tpl);
+	} while (return_value_tpl->kind != CCIR_ASSIGN
+		|| return_value_tpl->asgmt_tpl->dest->type != CCIR_TYPE_TEMP
+		|| return_value_tpl->asgmt_tpl->dest->intval != return_tpl->value->intval);
+
+	return_value_tpl = steal_ir_tuple(return_value_tpl);
+
+	/* FIXME Could collide with register allocator */
+	/* FIXME Move machine-dependent code elsewhere */
+	dest = create_asm_reg_op(REG_A0);
+
+	/* NOTE Copy-pasted from __emit_load_store_asm_stmt(...) */
+	/* load symbols... */
+	if (return_value_tpl->asgmt_tpl->op1->type == CCIR_TYPE_SYMBOL) {
+		/* FIXME check type for load */
+		opcode = INSN_LW;
+		source1 = create_asm_symbol_op(return_value_tpl->asgmt_tpl->op1->strval);
+		immediate = 0;
+	} else if (return_value_tpl->asgmt_tpl->op1->type == CCIR_TYPE_TEMP) {
+		opcode = INSN_LW;
+		source1 = create_asm_temp_op(return_value_tpl->asgmt_tpl->op1->intval);
+		immediate = 0;
+	/* ...or immediates */
+	} else {
+		/* FIXME Check if is actually an integer */
+		opcode = INSN_LI;
+		source1 = NULL;
+		immediate = return_value_tpl->asgmt_tpl->op1->intval;
+	}
+
+	prepend_asm_stmt(create_asm_instruction(opcode, dest, source1, NULL, immediate), head);
+}
+
+void emit_asm_return(struct ccir_tuple *tuple, struct asm_statement *head)
+{
+
+	assert(tuple->kind == CCIR_RETURN);
+
+	if (tuple->return_tpl->value) {
+		__place_return_register_in_last_stmt(tuple, head);
+	}
+
+	prepend_asm_stmt(create_asm_instruction(INSN_RET, NULL, NULL, NULL, 0), head);
+}
+
 void emit_asm_statement(struct ccir_tuple *tuple, struct asm_statement *head)
 {
 	switch (tuple->kind) {
@@ -283,7 +342,7 @@ void emit_asm_statement(struct ccir_tuple *tuple, struct asm_statement *head)
 			emit_asm_branch(tuple, head);
 			break;
 		case CCIR_RETURN:
-			/* TODO Handle return tuples */
+			emit_asm_return(tuple, head);
 			break;
 		default:
 			assert(false);
