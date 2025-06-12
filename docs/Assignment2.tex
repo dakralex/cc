@@ -1,0 +1,102 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+\usepackage{titling}
+\usepackage{geometry}
+\usepackage{lmodern}
+\usepackage{amsthm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{algorithm}
+\usepackage{algpseudocodex}
+\usepackage{siunitx}
+\usepackage{tabularx}
+\usepackage{exsheets}
+\usepackage{tasks}
+\usepackage{fancybox}
+\usepackage{datetime}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage{wrapfig}
+\usepackage{svg}
+\usepackage[toc]{multitoc}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage[all]{xy}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{csquotes}
+\usepackage{fancyvrb}
+\usepackage[
+backend=biber,
+style=alphabetic,
+sorting=ynt
+]{biblatex}
+
+\title{Assignment 2}
+\author{Daniel Kral}
+\date{\today}
+
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{.25\baselineskip}
+\setlength{\itemsep}{0pt}
+
+\geometry{left=1.5cm,right=1.75cm,vmargin=1.75cm,bindingoffset=0.5cm}
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titleformat{\subparagraph}[runin]{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\paragraph}{0pt}{3.25ex plus 1ex minus .2ex}{1em}
+\titlespacing*{\subparagraph}{\parindent}{3.25ex plus 1ex minus .2ex}{1em}
+
+\newdateformat{dddd}{\THEDAY{. }\monthname[\THEMONTH] \THEYEAR}
+
+\setstretch{1.2}
+
+\begin{document}
+
+\begin{center}
+\normalsize \textbf{\theauthor} \\
+\normalsize \textbf{11908284} \\
+\normalsize Faculty of Computer Science \\
+\normalsize Program Optimisations and Runtime Systems -- Semester 2025S \\
+\huge \textbf{\thetitle}
+\end{center}
+
+\section{Design decisions}
+
+For the code generation phase, I designed a internal representation, which is some kind of a
+three-access format, to linearize the AST from the format. The internal representation has just five
+kinds for the union in \verb|struct ccir_tuple|: \verb|struct ccir_assign|,
+\verb|struct ccir_label|, \verb|struct ccir_goto|, \verb|struct ccir_branch|, and
+\verb|struct ccir_return|. The routines in \verb|ir_generator.c| then recursively descent the AST
+and emit the tuples in a linear listing appended to a doubly linked list for a single \verb|main|
+function.
+
+Afterwards, the routines in \verb|insn_selector.c| do the instruction selection from the internal
+representation to a semi-concrete RV32IM assembly representation, \verb|struct asm_instruction|,
+which lacks properly allocated registers, but is only filled with the previously created
+temporaries. The assembly representation is made complete with the previously generated labels in
+the type \verb|struct asm_statement|.
+
+At last, I implemented a very naive register allocator because of lack of time. Finally, the last
+pass uses routines defined in \verb|stack.h|, which allocate the needed stack for the \verb|main|
+function and preprend the function prologue, append the function epilogue and place the memory
+locations of any remaining local symbol references.
+
+\end{document}
