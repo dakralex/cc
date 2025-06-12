@@ -16,6 +16,7 @@
 #include "ir_printer.h"
 #include "targets/riscv/insn_selector.h"
 #include "targets/riscv/asm_printer.h"
+#include "targets/riscv/regalloc.h"
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
@@ -780,6 +781,15 @@ int main(int argc, char **argv)
 	ret = fclose(file);
 	if (!ret)
 		printf("Saved unallocated RV32IM assembly to %s.\n", outfilename);
+
+	/* Output register-allocated RV32IM assembly listing as file */
+	outfilename = rewrite_outfilename(infilename, "s");
+	file = fopen(outfilename, "w");
+	allocate_registers(asm_head);
+	print_asm_listing(file, asm_head);
+	ret = fclose(file);
+	if (!ret)
+		printf("Saved allocated RV32IM assembly to %s.\n", outfilename);
 
 	exit(ret);
 }
