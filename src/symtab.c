@@ -237,7 +237,8 @@ void __symtab_dump(struct symtab *table)
 		printf("\t\t[%zu] = { .identifier = \"%s\" }\n", i, table->entries[i].identifier);
 		curr_decl = table->entries[i].decl;
 		if (curr_decl != NULL) {
-			printf("\t\t\t +- decl { .type = \"%s%s\" }\n",
+			printf("\t\t\t +- decl { .used = \"%d\", .type = \"%s%s\" }\n",
+				curr_decl->f_used,
 				get_ctype_signedness(curr_decl->type),
 				get_ctype_name(curr_decl->type));
 		}

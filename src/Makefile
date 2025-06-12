@@ -5,7 +5,8 @@ SRC = ast.c ast_printer.c symtab.c scanner.c parser.tab.c \
       targets/riscv/insn.c \
       targets/riscv/insn_selector.c \
       targets/riscv/asm_printer.c \
-      targets/riscv/regalloc.c
+      targets/riscv/regalloc.c \
+      targets/riscv/stack.c
 
 .PHONY: all
 all: $(EXECUTABLE)

@@ -36,6 +36,10 @@ struct ast_identifier *__create_identifier(struct symtab *table,
 	result->name = identifier;
 	result->symbol = symtab_get(table, identifier);
 
+	/* TODO Improve interface whether declarations are used */
+	if (result->symbol != NULL && result->symbol->decl != NULL)
+		result->symbol->decl->f_used = 1;
+
 	return result;
 }
 

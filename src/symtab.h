@@ -6,6 +6,7 @@ struct ast_declaration;
 struct symbol {
 	char				*identifier;
 	struct ast_declaration		*decl;
+	unsigned long			stack_offset;
 };
 
 struct symtab {

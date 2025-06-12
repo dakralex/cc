@@ -465,6 +465,7 @@ struct ast_declaration {
 	enum ast_storage_class		storage_class;
 	struct ast_type			*type;
 	struct ast_identifier		*id;
+	unsigned int			f_used : 1;
 	union {
 		struct ast_function	*func;
 	};

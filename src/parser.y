@@ -17,6 +17,7 @@
 #include "targets/riscv/insn_selector.h"
 #include "targets/riscv/asm_printer.h"
 #include "targets/riscv/regalloc.h"
+#include "targets/riscv/stack.h"
 
 struct symtab global_table;
 struct symtab *curr_table = &global_table;
@@ -699,6 +700,7 @@ char *rewrite_outfilename(char *infilename, char *extension)
 
 int main(int argc, char **argv)
 {
+	struct asm_stack *asm_stack;
 	struct asm_statement *asm_head;
 	struct ccir_tuple *ir_head;
 	int i;
@@ -782,9 +784,13 @@ int main(int argc, char **argv)
 	if (!ret)
 		printf("Saved unallocated RV32IM assembly to %s.\n", outfilename);
 
-	/* Output register-allocated RV32IM assembly listing as file */
+	/* Output allocated RV32IM assembly listing as file */
 	outfilename = rewrite_outfilename(infilename, "s");
 	file = fopen(outfilename, "w");
+	asm_stack = create_asm_stack(curr_table);
+	prepend_prologue(asm_stack, asm_head);
+	place_stack_refs_in_asm_stmts(curr_table, asm_stack, asm_head);
+	append_epilogue(asm_stack, asm_head);
 	allocate_registers(asm_head);
 	print_asm_listing(file, asm_head);
 	ret = fclose(file);
