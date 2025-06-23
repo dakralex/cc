@@ -78,25 +78,177 @@ sorting=ynt
 \huge \textbf{\thetitle}
 \end{center}
 
+For the second assignment, I extended my compiler implementation by a intermediate representation
+(IR) generator (\verb|ir_generator.h|, \verb|ir_generator.c|), an instruction selector
+(\verb|insn_selector.h|, \verb|targets/riscv/insn_selector.c|), a register allocator
+(\verb|targets/riscv/regalloc.h|, \verb|targets/riscv/regalloc.c|) and a stack frame allocator
+(\verb|targets/riscv/stack.h|, \verb|targets/riscv/stack.c|).
+
+I also implemented printers for each stage of the compiler, i.e., an IR printer
+(\verb|ir_printer.h|, \verb|ir_printer.c|) and an assembly instruction printer
+(\verb|asm_printer.h|, \verb|targets/riscv/asm_printer.c|). This way, I could output all the
+intermediate stages to debug any errors or mistake in the middle-end and back-end of the compiler.
+
+My compiler supports at least all primary, binary, and assignment expressions, but assumes integer
+for all types. This could easily be improved by passing the correct type to the intermediate
+representation, which then informs the instruction selector about the correctly sized instructions
+to choose for loads/stores.
+
+My compiler supports a single \verb|main| leaf function with at least if/else-statements,
+while/do-while loop statements, and return statements. I have rudimentary support for for-loop
+statements and continue/break statements, but there are still two small bugs to make them work
+correctly all the time. It doesn't support any function calls, e.g. the pseudo \verb|print(...)|,
+but for that the \verb|return ...| statement can be used to evaluate if the compiled program runs
+correctly.
+
 \section{Design decisions}
 
-For the code generation phase, I designed a internal representation, which is some kind of a
-three-access format, to linearize the AST from the format. The internal representation has just five
-kinds for the union in \verb|struct ccir_tuple|: \verb|struct ccir_assign|,
-\verb|struct ccir_label|, \verb|struct ccir_goto|, \verb|struct ccir_branch|, and
-\verb|struct ccir_return|. The routines in \verb|ir_generator.c| then recursively descent the AST
-and emit the tuples in a linear listing appended to a doubly linked list for a single \verb|main|
-function.
+For the code generation phase, I designed a intermediate representation (IR), which is a three
+access code inspired by the LLVM IR representation\footnote{https://llvm.org/docs/LangRef.html},
+to linearize the AST in a machine-independent representation instead of printing out the assembly
+instructions directly.
 
-Afterwards, the routines in \verb|insn_selector.c| do the instruction selection from the internal
-representation to a semi-concrete RV32IM assembly representation, \verb|struct asm_instruction|,
-which lacks properly allocated registers, but is only filled with the previously created
-temporaries. The assembly representation is made complete with the previously generated labels in
-the type \verb|struct asm_statement|.
+\subsection{Intermediate representation}
 
-At last, I implemented a very naive register allocator because of lack of time. Finally, the last
-pass uses routines defined in \verb|stack.h|, which allocate the needed stack for the \verb|main|
-function and preprend the function prologue, append the function epilogue and place the memory
-locations of any remaining local symbol references.
+The intermediate representation is implemented in \verb|ir_generator.h| and \verb|ir_generator.c|
+and structured as a \verb|ccir_tuple|, which has five kinds of possible values (in a union):
+\verb|struct ccir_assign|, \verb|struct ccir_label|, \verb|struct ccir_goto|,
+\verb|struct ccir_branch|, and \verb|struct ccir_return|. The routines in \verb|ir_generator.c|
+then recursively descent the AST and emit the tuples in a linear listing appended to a doubly
+linked list for a single \verb|main| function.
+
+\subsection{Instruction selector}
+
+Afterwards, the routines in \verb|targets/riscv/insn_selector.c| select the appropriate
+instructions from the intermediate representation to a ``unallocated'' RV32IM assembly
+representation, \verb|struct asm_instruction|, which lacks properly allocated registers, but is
+only filled with the previously created temporaries. I implemented the instruction selector in such
+a way that it allows peeking over multiple \verb|struct ccir_tuple| and also allows stealing them,
+so that it allows selecting less instructions for multiple tuples if there is a instruction
+available for that.
+
+The latter behavior was very helpful for implementing branching statements as I designed my
+intermediate representation after the ``test and branch'' model, as implemented in \verb|x86_64|
+for example, so that an if statement \verb|if (x < 4)| would become the following intermediate
+representation:
+
+\begin{verbatim}
+    %1 = load %x
+    %2 = load 4
+    %3 = cmp lt %1, %2
+    branch %3, label %true-label, label %false-label
+\end{verbatim}
+
+That would map best to the RV32IM assembly instruction \verb|blt|, which my instruction selector
+also chooses as it takes both the \verb|branch| and \verb|cmp| assign tuples and emits the
+appropriate branching instruction.
+
+\subsection{Register allocation}
+
+I wanted to implement a proper linear scan register allocator, which would have needed a basic
+block construction algorithm and a liveness analysis as well, but because of lack of time, I
+implemented a very naive register allocator: It goes through every basic block (i.e. from each
+label to the next branching statement), and allocates each temporary a new register and replacing
+all references to the temporary in subsequent instructions. It saves the last instruction where
+the temporary needed to be replaced, i.e., the last instruction where the temporary is live. If
+that instruction is reached, the register that was allocated for the temporary is free again to be
+chosen for another temporary.
+
+\subsection{Stack frame allocation}
+
+Finally, the last pass uses routines defined in \verb|stack.h|, which allocate the needed stack
+frame for the \verb|main| function and prepend the function prologue, append the function epilogue
+and place the memory locations of any remaining local symbol references. The stack is only used to
+temporarily save and restore the return address \verb|ra| and the frame pointer \verb|s0| and then
+allocates enough space on the stack to store all used variables. It also aligns to the next 16 byte
+boundary to be compliant with the ILP32 RISC-V ABI.
+
+\section{How to Compile and Run}
+
+My compiler itselfs doesn't have any external dependencies, but to properly run the emitted
+assembly, it needs external programs to function correctly: \verb|riscv64-linux-gnu-as|,
+\verb|riscv64-linux-gnu-ld|, \verb|qemu-riscv64-static| and a bunch of libraries from
+\verb|riscv64-linux-gnu-gcc|.
+
+These external programs and libraries are provided by the debian packages
+\verb|binutils-riscv64-linux-gnu|, \verb|libc6-dev-riscv64-cross|,
+\verb|libgcc-13-dev-riscv64-cross|, and \verb|qemu-user-static|.
+
+For the convenience of evaluating the correctness of the implementation, I put the minimal set
+needed to completely compile and run the programs in a sub-directory \verb|static/|, which contains
+all the binaries and libraries.
+
+The easiest way to compile programs for now is to put their source code in the sub directory
+\verb|examples/|, e.g. \verb|examples/program.c|, and then adding it to the examples Makefile,
+i.e., \verb|examples/Makefile|, on line 3 like so:
+
+\begin{verbatim}
+    examples = program
+\end{verbatim}
+
+When running \verb|make| from the project root directory, the compiler will be compiled by the
+system's \verb|gcc| compiler and all examples will be compiled by my compiler and then assembled
+and linked with \verb|riscv64-linux-gnu-as| and \verb|riscv64-linux-gnu-ld|.
+
+My compiler emits multiple files to show each stage's output. Running the following
+
+\begin{verbatim}
+$ ./src/cc examples/program.c
+\end{verbatim}
+
+will emit the following files:
+
+\begin{enumerate}
+    \item \verb|examples/program.dot| -- AST graphviz dot file from assignment 1
+    \item \verb|examples/program.png| -- AST graphviz dot file from assignment 1
+    \item \verb|examples/program.ccir| -- Intermediate representation listing for \verb|program.c| (after the IR generator)
+    \item \verb|examples/program.unallocated.s| -- Register-unallocated RV32 assembly instruction listing for \verb|program.c| (after the instruction selector)
+    \item \verb|examples/program.s| -- Final RV32 assembly instruction listing for \verb|program.c|
+\end{enumerate}
+
+Then the examples Makefile will properly assemble the emitted \verb|program.s| to an object file
+\verb|examples/program.o| and link a statically linked executable \verb|examples/program|. The full
+commands are rather complex, but it basically is:
+
+\begin{verbatim}
+$ ./static/usr/bin/riscv64-linux-gnu-as -o examples/program.o \
+    examples/program.s
+$ ./static/usr/bin/riscv64-linux-gnu-ld -o examples/program \
+    -static -lc examples/program.o
+\end{verbatim}
+
+The actual link command is only that complicated because it adds all the necessary library paths to
+statically link an executable, which is then executable with the QEMU user mode emulator, which can
+only run statically linked programs.
+
+Any of the emitted executables by the examples Makefile are then easily executable by running
+
+\begin{verbatim}
+$ ./static/usr/bin/qemu-riscv64-static ./examples/program
+\end{verbatim}
+
+As programs can only consist of a single function and has no capabilities to run the stdlib
+\verb|print*(...)| functions or any system calls, it can only return values to evaluate the correct
+translation and running of the program. This is done by all example programs by returning a value
+from the program at the end of the \verb|main| function. The return value of the command above can
+then be checked with the following command, which outputs the return value of the last run command
+in all common shell implementations:
+
+\begin{verbatim}
+$ echo $?
+\end{verbatim}
+
+Lastly, to not use the binaries and executables from the sub-directory \verb|static/|, but the
+system-wide programs, one needs to change a single file in \verb|Makefile.variables|:
+
+\begin{verbatim}
+    RISCV_TOOLS_BASE_DIR = $(PWD)/static
+\end{verbatim}
+
+to
+
+\begin{verbatim}
+    RISCV_TOOLS_BASE_DIR = /
+\end{verbatim}
 
 \end{document}
